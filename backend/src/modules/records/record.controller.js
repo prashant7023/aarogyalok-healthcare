@@ -10,11 +10,18 @@ const createRecord = asyncHandler(async (req, res) => {
     const fileType = req.file?.mimetype
         ? req.file.mimetype.split('/')[1]?.toLowerCase()
         : undefined;
-    // Doctors uploading on behalf of a patient can pass patientId in the body
+    // Doctors uploading on behalf of a patient can pass patientId in the body,
+    // but only for a patient they have actually consulted.
     const userId =
         isPrivileged(req.user.role) && req.body.patientId
             ? req.body.patientId
             : req.user._id;
+    if (req.user.role === 'doctor' && req.body.patientId) {
+        const canAccess = await recordService.hasDoctorConsultedPatient(req.user._id, req.body.patientId);
+        if (!canAccess) {
+            return res.status(403).json({ success: false, message: 'You can add records only for patients consulted by you' });
+        }
+    }
     const payload = {
         ...req.body,
         fileType,
@@ -38,21 +45,13 @@ const getRecords = asyncHandler(async (req, res) => {
 });
 
 const getRecord = asyncHandler(async (req, res) => {
-    const record = await recordService.getRecordById(
-        req.params.id,
-        req.user._id,
-        isPrivileged(req.user.role)
-    );
+    const record = await recordService.getRecordById(req.params.id, req.user);
     if (!record) return res.status(404).json({ success: false, message: 'Record not found' });
     sendSuccess(res, record, 'Record fetched');
 });
 
 const deleteRecord = asyncHandler(async (req, res) => {
-    const deleted = await recordService.deleteRecord(
-        req.params.id,
-        req.user._id,
-        isPrivileged(req.user.role)
-    );
+    const deleted = await recordService.deleteRecord(req.params.id, req.user);
     if (!deleted) return res.status(404).json({ success: false, message: 'Record not found' });
     sendSuccess(res, null, 'Record deleted');
 });

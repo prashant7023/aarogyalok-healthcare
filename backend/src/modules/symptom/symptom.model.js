@@ -21,6 +21,8 @@ const symptomSchema = new mongoose.Schema(
             recommended_specialist: String,
             urgency_level: String,
             home_advice: String,
+            // Deterministic red-flag rule hits (see config/llm.js)
+            red_flags: [String],
         },
         automationPlan: {
             workflowStage: String,

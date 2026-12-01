@@ -205,12 +205,32 @@ describe('Role-based registration', () => {
         expect(res.body.data.user.role).toBe('doctor');
     });
 
-    it('should register a hospital', async () => {
+    // 'hospital' and 'admin' can read every patient's records, so they must never
+    // be self-registered through the public endpoint.
+    it('should reject self-registration as hospital', async () => {
         const res = await request(app).post('/api/auth/register').send({
             name: 'City Hospital', email: 'hospital@test.com', password: 'test1234', role: 'hospital',
         });
+        expect(res.statusCode).toBe(400);
+        expect(res.body.success).toBe(false);
+    });
+
+    it('should reject self-registration as admin', async () => {
+        const res = await request(app).post('/api/auth/register').send({
+            name: 'Mallory', email: 'mallory@test.com', password: 'test1234', role: 'admin',
+        });
+        expect(res.statusCode).toBe(400);
+    });
+
+    it('doctor cannot set their own rating at sign-up', async () => {
+        const res = await request(app).post('/api/auth/register').send({
+            name: 'Dr. Fake', email: 'fake@test.com', password: 'test1234', role: 'doctor',
+            specialization: 'Cardiologist', rating: 5, ratingCount: 9999,
+        });
         expect(res.statusCode).toBe(201);
-        expect(res.body.data.user.role).toBe('hospital');
+        expect(res.body.data.user.specialization).toBe('Cardiologist');
+        expect(res.body.data.user.rating).toBe(0);
+        expect(res.body.data.user.ratingCount).toBe(0);
     });
 
     it('should reject an invalid role', async () => {
@@ -229,15 +249,5 @@ describe('Role-based registration', () => {
         const me = await request(app).get('/api/auth/me').set('Authorization', `Bearer ${token}`);
         expect(me.statusCode).toBe(200);
         expect(me.body.data.role).toBe('doctor');
-    });
-
-    it('hospital /me should return role hospital', async () => {
-        const reg = await request(app).post('/api/auth/register').send({
-            name: 'Apollo Hospital', email: 'apollo@test.com', password: 'test1234', role: 'hospital',
-        });
-        const token = reg.body.data.token;
-        const me = await request(app).get('/api/auth/me').set('Authorization', `Bearer ${token}`);
-        expect(me.statusCode).toBe(200);
-        expect(me.body.data.role).toBe('hospital');
     });
 });

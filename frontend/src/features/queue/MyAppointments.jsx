@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { Calendar, Clock, MapPin, FileText, XCircle, RefreshCw, Hash, Timer, Activity, Star, MessageSquare } from 'lucide-react';
 import { io } from 'socket.io-client';
 import api from '../../shared/utils/api';
+import useAuthStore from '../auth/authStore';
 
 const formatEta = (value) => {
     if (!value) return '—';
@@ -10,6 +11,7 @@ const formatEta = (value) => {
 };
 
 export default function MyAppointments() {
+    const token = useAuthStore((s) => s.token);
     const [bookings, setBookings] = useState([]);
     const [loading, setLoading] = useState(false);
     const [reviewTarget, setReviewTarget] = useState(null);
@@ -28,7 +30,9 @@ export default function MyAppointments() {
         if (appointmentIds.length === 0) return;
 
         const socketUrl = (import.meta.env.VITE_API_URL || 'http://localhost:5000/api').replace(/\/api\/?$/, '');
-        const socket = io(socketUrl);
+        // Authenticated socket joins the private user room, where the server sends
+        // this patient's prescription (it is no longer broadcast to the whole queue).
+        const socket = io(socketUrl, { auth: { token } });
 
         socket.on('connect', () => {
             appointmentIds.forEach((appointmentId) => {
@@ -90,7 +94,7 @@ export default function MyAppointments() {
         return () => {
             socket.disconnect();
         };
-    }, [appointmentIds]);
+    }, [appointmentIds, token]);
 
     const fetchBookings = async () => {
         setLoading(true);

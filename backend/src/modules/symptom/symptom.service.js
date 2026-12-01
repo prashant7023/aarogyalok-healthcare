@@ -1,12 +1,14 @@
 const SymptomReport = require('./symptom.model');
-const { analyzeSymptoms } = require('../../config/llm');
+const { analyzeSymptoms, AMBULANCE_NUMBER } = require('../../config/llm');
 const Doctor = require('../auth/doctor.model');
 const Appointment = require('../queue/appointment.model');
 const { sendPushToTokens } = require('../../config/firebase.admin');
 
 const SEVERITY_ORDER = { mild: 1, moderate: 2, severe: 3, critical: 3 };
 const GENERAL_SPECIALIST_FALLBACK = /(general|primary|family|internal|medicine)/i;
-const NEARBY_HOSPITAL_CONTACT = '7014094761';
+// Was a hardcoded personal-looking mobile number shown to every user everywhere.
+// Configure per deployment (hospital / district helpline).
+const NEARBY_HOSPITAL_CONTACT = process.env.HOSPITAL_HELPLINE || '7014094761';
 
 const toSeverity = (value) => String(value || 'mild').toLowerCase();
 
@@ -524,12 +526,21 @@ const analyze = async (userId, symptomsInput, options = {}) => {
         queueRecommendation.contactNumber = NEARBY_HOSPITAL_CONTACT;
     }
 
+    // Emergency overrides everything above: do not steer the patient into an OPD
+    // token queue (possibly days away) — tell them to call an ambulance now.
+    const isEmergency = String(aiResult?.urgency_level || '').toLowerCase() === 'emergency';
+    if (isEmergency) {
+        queueRecommendation.shouldJoinQueue = false;
+        queueRecommendation.reason = `Possible emergency${aiResult?.red_flags?.length ? ` (${aiResult.red_flags.join('; ')})` : ''}. Call ${AMBULANCE_NUMBER} or go to the nearest emergency department now. Do not wait for an appointment.`;
+        queueRecommendation.contactNumber = AMBULANCE_NUMBER;
+    }
+
     const report = await SymptomReport.create({
         userId,
         symptoms,
         aiResult,
         automationPlan: {
-            workflowStage: shouldShowHomeCare ? 'home-care-advice' : 'doctor-and-queue-path',
+            workflowStage: isEmergency ? 'emergency' : (shouldShowHomeCare ? 'home-care-advice' : 'doctor-and-queue-path'),
             shouldShowHomeCare,
             diseaseCategory: aiResult?.disease_category || 'General Medicine',
             recommendedSpecialist: aiResult?.recommended_specialist || 'General Physician',
