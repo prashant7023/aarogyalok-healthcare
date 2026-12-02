@@ -5,7 +5,7 @@ import { ArrowLeft, User, Calendar, CheckCircle, XCircle, AlertCircle, Hash, Clo
 import api from '../../shared/utils/api';
 
 const formatEta = (value) => {
-    if (!value) return '—';
+    if (!value) return '–';
     return new Date(value).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 };
 
@@ -192,7 +192,7 @@ export default function AppointmentDetails() {
     };
 
     if (loading) {
-        return <div className="fade-in" style={{ textAlign: 'center', padding: '3rem' }}>Loading...</div>;
+        return <div className="fade-in" style={{ textAlign: 'center', padding: '3rem' }}>Loading…</div>;
     }
 
     if (!appointment) {
@@ -213,7 +213,7 @@ export default function AppointmentDetails() {
             </button>
 
             <div className="card" style={{ padding: '1.5rem', marginBottom: '1rem' }}>
-                <h1 style={{ fontSize: '1.5rem', fontWeight: 700, marginBottom: '0.75rem', color: '#0f172a' }}>{appointment.title}</h1>
+                <h1 style={{ fontSize: '1.5rem', fontWeight: 700, marginBottom: '0.75rem', color: 'var(--ink)' }}>{appointment.title}</h1>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: '0.75rem', marginBottom: '0.75rem' }}>
                     <div><strong>Date:</strong> {new Date(appointment.appointmentDate).toLocaleDateString()}</div>
                     <div><strong>Duration:</strong> {appointment.consultationDurationMinutes} min/patient</div>
@@ -224,8 +224,8 @@ export default function AppointmentDetails() {
             </div>
 
             <div className="card" style={{ padding: '1.25rem', marginBottom: '1rem' }}>
-                <h2 style={{ fontSize: '1.05rem', fontWeight: 700, marginBottom: '0.9rem', color: '#0f172a', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                    <Plus size={16} color="#2563eb" /> Add Offline Walk-in Patient
+                <h2 style={{ fontSize: '1.05rem', fontWeight: 700, marginBottom: '0.9rem', color: 'var(--ink)', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                    <Plus size={16} color="var(--accent)" /> Add Offline Walk-in Patient
                 </h2>
                 <form onSubmit={handleAddOfflinePatient} style={{ display: 'grid', gap: '0.75rem' }}>
                     <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr', gap: '0.75rem' }}>
@@ -240,39 +240,39 @@ export default function AppointmentDetails() {
                     <input className="input" type="tel" placeholder="Patient mobile number (optional)" value={offlinePatient.patientPhone} onChange={(e) => setOfflinePatient((prev) => ({ ...prev, patientPhone: e.target.value.replace(/\D/g, '').slice(0, 10) }))} pattern="\d{10}" title="Enter a valid 10-digit mobile number" />
                     <textarea className="input" rows={2} placeholder="Symptoms / notes" value={offlinePatient.description} onChange={(e) => setOfflinePatient((prev) => ({ ...prev, description: e.target.value }))} required style={{ resize: 'vertical' }} />
                     <button type="submit" className="btn btn-primary" disabled={submittingOffline} style={{ width: 'fit-content' }}>
-                        {submittingOffline ? 'Adding...' : 'Add to Queue'}
+                        {submittingOffline ? 'Adding…' : 'Add to Queue'}
                     </button>
                 </form>
             </div>
 
             <div className="card" style={{ padding: '1.5rem' }}>
                 {/* Queue stats header */}
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.75rem', marginBottom: '1rem', padding: '0.75rem 1rem', background: '#f8fafc', border: '1px solid #e1e3e5', borderRadius: '10px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.75rem', marginBottom: '1rem', padding: '0.75rem 1rem', background: 'var(--sunk)', border: '1px solid var(--line)', borderRadius: 'var(--r)' }}>
                     <div style={{ display: 'flex', gap: '1.5rem', alignItems: 'center', flexWrap: 'wrap' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                            <div style={{ width: 8, height: 8, borderRadius: '50%', background: '#f59e0b' }} />
-                            <span style={{ fontSize: '0.72rem', color: '#8a8a8a', textTransform: 'uppercase', letterSpacing: '0.05em', fontWeight: 600 }}>Active</span>
-                            <span style={{ fontSize: '1.35rem', fontWeight: 800, color: '#f59e0b', lineHeight: 1 }}>{activeQueue.length}</span>
+                            <div style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--warn)' }} />
+                            <span style={{ fontSize: '0.72rem', color: 'var(--ink-4)', fontWeight: 600 }}>Active</span>
+                            <span style={{ fontSize: '1.35rem', fontWeight: 800, color: 'var(--warn)', lineHeight: 1 }}>{activeQueue.length}</span>
                         </div>
-                        <div style={{ width: 1, height: 28, background: '#e1e3e5' }} />
+                        <div style={{ width: 1, height: 28, background: 'var(--line)' }} />
                         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                            <div style={{ width: 8, height: 8, borderRadius: '50%', background: '#005bd3' }} />
-                            <span style={{ fontSize: '0.72rem', color: '#8a8a8a', textTransform: 'uppercase', letterSpacing: '0.05em', fontWeight: 600 }}>Total</span>
-                            <span style={{ fontSize: '1.35rem', fontWeight: 800, color: '#303030', lineHeight: 1 }}>{bookings.length}</span>
+                            <div style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--accent)' }} />
+                            <span style={{ fontSize: '0.72rem', color: 'var(--ink-4)', fontWeight: 600 }}>Total</span>
+                            <span style={{ fontSize: '1.35rem', fontWeight: 800, color: 'var(--ink-2)', lineHeight: 1 }}>{bookings.length}</span>
                         </div>
-                        <div style={{ width: 1, height: 28, background: '#e1e3e5' }} />
+                        <div style={{ width: 1, height: 28, background: 'var(--line)' }} />
                         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                            <div style={{ width: 8, height: 8, borderRadius: '50%', background: '#008060' }} />
-                            <span style={{ fontSize: '0.72rem', color: '#8a8a8a', textTransform: 'uppercase', letterSpacing: '0.05em', fontWeight: 600 }}>Prescription Uploaded</span>
-                            <span style={{ fontSize: '1.35rem', fontWeight: 800, color: '#008060', lineHeight: 1 }}>{bookings.filter(b => b.status === 'completed').length}</span>
+                            <div style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--ok)' }} />
+                            <span style={{ fontSize: '0.72rem', color: 'var(--ink-4)', fontWeight: 600 }}>Prescription uploaded</span>
+                            <span style={{ fontSize: '1.35rem', fontWeight: 800, color: 'var(--ok)', lineHeight: 1 }}>{bookings.filter(b => b.status === 'completed').length}</span>
                         </div>
                     </div>
-                    <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#005bd3', background: '#ebf4ff', padding: '0.3rem 0.75rem', borderRadius: '6px' }}>Live Queue</span>
+                    <span style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--accent)', background: 'var(--accent-50)', padding: '0.3rem 0.75rem', borderRadius: 'var(--r)' }}>Live queue</span>
                 </div>
 
                 {bookings.length === 0 ? (
-                    <div style={{ textAlign: 'center', padding: '2rem', color: '#64748b' }}>
-                        <User size={40} color="#cbd5e1" style={{ margin: '0 auto 0.75rem' }} />
+                    <div style={{ textAlign: 'center', padding: '2rem', color: 'var(--ink-3)' }}>
+                        <User size={40} color="var(--line-strong)" style={{ margin: '0 auto 0.75rem' }} />
                         <p>No patients in queue yet</p>
                     </div>
                 ) : (
@@ -283,55 +283,53 @@ export default function AppointmentDetails() {
                                 const isDone = booking.status === 'completed';
                                 const isCancelled = booking.status === 'cancelled';
                                 const isWaiting = booking.status === 'confirmed';
-                                const accentColor = isDone ? '#008060' : isCancelled ? '#dc2626' : '#f59e0b';
-                                const statusBg = isDone ? '#f0fdf4' : isCancelled ? '#fff1f0' : '#fffbeb';
-                                const statusText = isDone ? '#008060' : isCancelled ? '#dc2626' : '#b45309';
+                                const accentColor = isDone ? 'var(--ok)' : isCancelled ? 'var(--danger)' : 'var(--warn)';
+                                const statusBg = isDone ? 'var(--ok-soft)' : isCancelled ? 'var(--danger-soft)' : 'var(--warn-soft)';
+                                const statusText = isDone ? 'var(--ok)' : isCancelled ? 'var(--danger)' : 'var(--warn)';
                                 return (
                                     <div
                                         key={booking._id}
                                         style={{
-                                            borderRadius: '8px',
-                                            border: '1px solid #e1e3e5',
+                                            borderRadius: 'var(--r)',
+                                            border: '1px solid var(--line)',
                                             borderLeft: `4px solid ${accentColor}`,
-                                            background: isDone ? '#fafffe' : isCancelled ? '#fffafa' : '#fff',
+                                            background: isDone ? 'var(--sunk)' : isCancelled ? 'var(--danger-soft)' : '#fff',
                                             display: 'flex',
                                             alignItems: 'center',
                                             gap: '0.9rem',
                                             padding: '0.7rem 1rem',
-                                            flexWrap: 'wrap',
-                                        }}
+                                            flexWrap: 'wrap' }}
                                     >
                                         {/* Token badge */}
                                         <div style={{
                                             minWidth: 42, textAlign: 'center',
-                                            background: '#ebf4ff', color: '#005bd3',
-                                            borderRadius: '8px', padding: '0.35rem 0.3rem',
+                                            background: 'var(--accent-50)', color: 'var(--accent)',
+                                            borderRadius: 'var(--r)', padding: '0.35rem 0.3rem',
                                             fontWeight: 800, fontSize: '1rem', lineHeight: 1.15,
-                                            flexShrink: 0,
-                                        }}>
-                                            <div style={{ fontSize: '0.6rem', fontWeight: 600, color: '#5b8dee', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Token</div>
+                                            flexShrink: 0 }}>
+                                            <div style={{ fontSize: '0.6rem', fontWeight: 600, color: 'var(--accent)' }}>Token</div>
                                             {booking.tokenNumber}
                                         </div>
 
                                         {/* Patient info */}
                                         <div style={{ flex: 1, minWidth: 130 }}>
-                                            <div style={{ fontWeight: 700, fontSize: '0.92rem', color: '#303030', marginBottom: '0.15rem' }}>
+                                            <div style={{ fontWeight: 700, fontSize: '0.92rem', color: 'var(--ink-2)', marginBottom: '0.15rem' }}>
                                                 {booking.patientName}
                                             </div>
-                                            <div style={{ fontSize: '0.75rem', color: '#8a8a8a', display: 'flex', alignItems: 'center', gap: '0.4rem', flexWrap: 'wrap' }}>
+                                            <div style={{ fontSize: '0.75rem', color: 'var(--ink-4)', display: 'flex', alignItems: 'center', gap: '0.4rem', flexWrap: 'wrap' }}>
                                                 <span>{booking.patientAge}y</span>
-                                                <span style={{ color: '#d1d5db' }}>•</span>
+                                                <span style={{ color: 'var(--line-strong)' }}>•</span>
                                                 <span>{booking.patientGender}</span>
                                                 {booking.isOfflineEntry && (
                                                     <>
-                                                        <span style={{ color: '#d1d5db' }}>•</span>
-                                                        <span style={{ background: '#f1f2f3', color: '#636363', padding: '0.1rem 0.4rem', borderRadius: '4px', fontWeight: 600, fontSize: '0.68rem' }}>Walk-in</span>
+                                                        <span style={{ color: 'var(--line-strong)' }}>•</span>
+                                                        <span style={{ background: 'var(--sunk)', color: 'var(--ink-3)', padding: '0.1rem 0.4rem', borderRadius: 'var(--r-sm)', fontWeight: 600, fontSize: '0.68rem' }}>Walk-in</span>
                                                     </>
                                                 )}
                                                 {booking.patientPhone && (
                                                     <>
-                                                        <span style={{ color: '#d1d5db' }}>•</span>
-                                                        <span style={{ color: '#005bd3', fontWeight: 700 }}>📱 {booking.patientPhone}</span>
+                                                        <span style={{ color: 'var(--line-strong)' }}>•</span>
+                                                        <span style={{ color: 'var(--accent)', fontWeight: 700 }}>📱 {booking.patientPhone}</span>
                                                     </>
                                                 )}
                                             </div>
@@ -339,13 +337,13 @@ export default function AppointmentDetails() {
 
                                         {/* Meta chips */}
                                         <div style={{ display: 'flex', gap: '0.35rem', flexWrap: 'wrap', flexShrink: 0 }}>
-                                            <span style={{ fontSize: '0.7rem', fontWeight: 700, padding: '0.22rem 0.55rem', borderRadius: '6px', background: '#ebf4ff', color: '#005bd3', display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
+                                            <span style={{ fontSize: '0.7rem', fontWeight: 700, padding: '0.22rem 0.55rem', borderRadius: 'var(--r)', background: 'var(--accent-50)', color: 'var(--accent)', display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
                                                 <Hash size={10} /> {appointment.currentTokenNumber || '-'}
                                             </span>
-                                            <span style={{ fontSize: '0.7rem', fontWeight: 700, padding: '0.22rem 0.55rem', borderRadius: '6px', background: '#f0fdfa', color: '#0f766e', display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
+                                            <span style={{ fontSize: '0.7rem', fontWeight: 700, padding: '0.22rem 0.55rem', borderRadius: 'var(--r)', background: 'var(--accent-50)', color: 'var(--ok)', display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
                                                 <Clock size={10} /> {formatEta(booking.estimatedTurnTime)}
                                             </span>
-                                            <span style={{ fontSize: '0.7rem', fontWeight: 700, padding: '0.22rem 0.55rem', borderRadius: '6px', background: '#f8fafc', color: '#64748b', display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
+                                            <span style={{ fontSize: '0.7rem', fontWeight: 700, padding: '0.22rem 0.55rem', borderRadius: 'var(--r)', background: 'var(--sunk)', color: 'var(--ink-3)', display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
                                                 <Calendar size={10} /> {booking.estimatedWaitMinutes ?? 0} min
                                             </span>
                                         </div>
@@ -353,10 +351,9 @@ export default function AppointmentDetails() {
                                         {/* Status + actions */}
                                         <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', flexShrink: 0 }}>
                                             <span style={{
-                                                padding: '0.28rem 0.65rem', borderRadius: '6px', fontSize: '0.75rem', fontWeight: 700,
+                                                padding: '0.28rem 0.65rem', borderRadius: 'var(--r)', fontSize: '0.75rem', fontWeight: 700,
                                                 background: statusBg, color: statusText,
-                                                display: 'inline-flex', alignItems: 'center', gap: '4px',
-                                            }}>
+                                                display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
                                                 {isDone && <CheckCircle size={12} />}
                                                 {isCancelled && <XCircle size={12} />}
                                                 {isWaiting && <AlertCircle size={12} />}
@@ -366,13 +363,13 @@ export default function AppointmentDetails() {
                                                 <>
                                                     <button
                                                         onClick={() => handleMark(booking._id, 'absent')}
-                                                        style={{ fontSize: '0.75rem', padding: '0.28rem 0.6rem', background: '#fff', color: '#dc2626', border: '1px solid #fecaca', borderRadius: '6px', fontWeight: 700, cursor: 'pointer', whiteSpace: 'nowrap' }}
+                                                        style={{ fontSize: '0.75rem', padding: '0.28rem 0.6rem', background: '#fff', color: 'var(--danger)', border: '1px solid var(--danger-line)', borderRadius: 'var(--r)', fontWeight: 700, cursor: 'pointer', whiteSpace: 'nowrap' }}
                                                     >
                                                         Cancel
                                                     </button>
                                                     <button
                                                         onClick={() => openDoneModal(booking)}
-                                                        style={{ fontSize: '0.75rem', padding: '0.28rem 0.65rem', background: '#008060', color: '#fff', border: 'none', borderRadius: '6px', fontWeight: 700, cursor: 'pointer' }}
+                                                        style={{ fontSize: '0.75rem', padding: '0.28rem 0.65rem', background: 'var(--ok)', color: '#fff', border: 'none', borderRadius: 'var(--r)', fontWeight: 700, cursor: 'pointer' }}
                                                     >
                                                         Upload Prescription
                                                     </button>
@@ -391,21 +388,20 @@ export default function AppointmentDetails() {
                     style={{
                         position: 'fixed',
                         inset: 0,
-                        background: 'rgba(15, 23, 42, 0.45)',
+                        background: 'rgba(21,26,22, 0.45)',
                         zIndex: 999,
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
-                        padding: '1rem',
-                    }}
+                        padding: '1rem' }}
                 >
-                    <div style={{ width: 'min(620px, 100%)', background: '#fff', borderRadius: '10px', border: '1px solid #e1e3e5', padding: '1rem' }}>
-                        <h3 style={{ margin: 0, marginBottom: '0.7rem', fontSize: '1rem', color: '#0f172a' }}>
-                            Upload Prescription & Add Medicine — {doneModalBooking.patientName}
+                    <div style={{ width: 'min(620px, 100%)', background: '#fff', borderRadius: 'var(--r)', border: '1px solid var(--line)', padding: '1rem' }}>
+                        <h3 style={{ margin: 0, marginBottom: '0.7rem', fontSize: '1rem', color: 'var(--ink)' }}>
+                            Finish consultation: {doneModalBooking.patientName}
                         </h3>
 
                         <div style={{ marginBottom: '0.75rem' }}>
-                            <label style={{ display: 'block', marginBottom: '0.35rem', fontWeight: 700, fontSize: '0.8rem', color: '#334155' }}>
+                            <label style={{ display: 'block', marginBottom: '0.35rem', fontWeight: 700, fontSize: '0.8rem', color: 'var(--ink-2)' }}>
                                 Upload Prescription File (PDF / JPG / PNG)
                             </label>
                             <input
@@ -416,7 +412,7 @@ export default function AppointmentDetails() {
                                 style={{ width: '100%' }}
                             />
                             {(prescriptionFile || doneModalBooking?.doctorPrescriptionFileUrl) && (
-                                <div style={{ marginTop: '0.35rem', fontSize: '0.75rem', color: '#475569' }}>
+                                <div style={{ marginTop: '0.35rem', fontSize: '0.75rem', color: 'var(--ink-3)' }}>
                                     {prescriptionFile
                                         ? `Selected: ${prescriptionFile.name}`
                                         : `Existing file: ${doneModalBooking?.doctorPrescriptionFileUrl}`}
@@ -425,7 +421,7 @@ export default function AppointmentDetails() {
                         </div>
 
                         <div style={{ marginBottom: '0.75rem' }}>
-                            <label style={{ display: 'block', marginBottom: '0.35rem', fontWeight: 700, fontSize: '0.8rem', color: '#334155' }}>
+                            <label style={{ display: 'block', marginBottom: '0.35rem', fontWeight: 700, fontSize: '0.8rem', color: 'var(--ink-2)' }}>
                                 Prescription / Medical Notes
                             </label>
                             <textarea
@@ -439,7 +435,7 @@ export default function AppointmentDetails() {
                         </div>
 
                         <div style={{ marginBottom: '0.75rem' }}>
-                            <label style={{ display: 'block', marginBottom: '0.35rem', fontWeight: 700, fontSize: '0.8rem', color: '#334155' }}>
+                            <label style={{ display: 'block', marginBottom: '0.35rem', fontWeight: 700, fontSize: '0.8rem', color: 'var(--ink-2)' }}>
                                 Medicines
                             </label>
                             <div style={{ display: 'flex', gap: '0.5rem' }}>
@@ -459,7 +455,7 @@ export default function AppointmentDetails() {
                                 <button
                                     type="button"
                                     onClick={handleAddMedicine}
-                                    style={{ border: 'none', borderRadius: '6px', background: '#005bd3', color: '#fff', padding: '0.45rem 0.75rem', fontWeight: 800, cursor: 'pointer' }}
+                                    style={{ border: 'none', borderRadius: 'var(--r)', background: 'var(--accent)', color: '#fff', padding: '0.45rem 0.75rem', fontWeight: 800, cursor: 'pointer' }}
                                 >
                                     + Add
                                 </button>
@@ -470,13 +466,13 @@ export default function AppointmentDetails() {
                                     {medicines.map((medicine, index) => (
                                         <span
                                             key={`${medicine}-${index}`}
-                                            style={{ background: '#ebf4ff', color: '#005bd3', borderRadius: '999px', padding: '0.22rem 0.55rem', fontSize: '0.75rem', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: '5px' }}
+                                            style={{ background: 'var(--accent-50)', color: 'var(--accent)', borderRadius: 'var(--r-sm)', padding: '0.22rem 0.55rem', fontSize: '0.75rem', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: '5px' }}
                                         >
                                             {medicine}
                                             <button
                                                 type="button"
                                                 onClick={() => handleRemoveMedicine(index)}
-                                                style={{ border: 'none', background: 'transparent', color: '#dc2626', fontWeight: 800, cursor: 'pointer', padding: 0, lineHeight: 1 }}
+                                                style={{ border: 'none', background: 'transparent', color: 'var(--danger)', fontWeight: 800, cursor: 'pointer', padding: 0, lineHeight: 1 }}
                                             >
                                                 ×
                                             </button>
@@ -490,7 +486,7 @@ export default function AppointmentDetails() {
                             <button
                                 type="button"
                                 onClick={closeDoneModal}
-                                style={{ border: '1px solid #e1e3e5', background: '#fff', color: '#475569', borderRadius: '6px', padding: '0.45rem 0.8rem', fontWeight: 700, cursor: 'pointer' }}
+                                style={{ border: '1px solid var(--line)', background: '#fff', color: 'var(--ink-3)', borderRadius: 'var(--r)', padding: '0.45rem 0.8rem', fontWeight: 700, cursor: 'pointer' }}
                             >
                                 Cancel
                             </button>
@@ -498,9 +494,9 @@ export default function AppointmentDetails() {
                                 type="button"
                                 onClick={handleCompleteWithPrescription}
                                 disabled={submittingDone}
-                                style={{ border: 'none', background: '#008060', color: '#fff', borderRadius: '6px', padding: '0.45rem 0.8rem', fontWeight: 700, cursor: submittingDone ? 'not-allowed' : 'pointer' }}
+                                style={{ border: 'none', background: 'var(--ok)', color: '#fff', borderRadius: 'var(--r)', padding: '0.45rem 0.8rem', fontWeight: 700, cursor: submittingDone ? 'not-allowed' : 'pointer' }}
                             >
-                                {submittingDone ? 'Saving...' : 'Save Prescription'}
+                                {submittingDone ? 'Saving…' : 'Save and finish'}
                             </button>
                         </div>
                     </div>

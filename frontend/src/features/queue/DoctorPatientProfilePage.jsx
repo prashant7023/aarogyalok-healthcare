@@ -61,8 +61,8 @@ export default function DoctorPatientProfilePage() {
         const s = payload?.summary || {};
         return [
             { label: 'Consultations', value: s.totalConsultations || 0, icon: Calendar },
-            { label: 'Doctor Records', value: s.recordsCount || 0, icon: FileText },
-            { label: 'Doctor Medications', value: s.medicationsCount || 0, icon: Pill },
+            { label: 'Records', value: s.recordsCount || 0, icon: FileText },
+            { label: 'Medicines', value: s.medicationsCount || 0, icon: Pill },
             { label: 'Adherence', value: `${s.adherence?.adherenceRate || 0}%`, icon: Activity },
         ];
     }, [payload]);
@@ -75,8 +75,8 @@ export default function DoctorPatientProfilePage() {
         <div className="fade-in queue-page">
             <div className="page-header" style={{ marginBottom: '1rem' }}>
                 <div>
-                    <h1>Patient Details</h1>
-                    <p>Doctor-scoped data only (no cross-doctor leakage)</p>
+                    <h1>Patient details</h1>
+                    <p>Only visits, records and medicines from your own consultations are shown.</p>
                 </div>
                 <Link to="/queue/patient-crm" className="btn btn-secondary" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem' }}>
                     <ArrowLeft size={16} /> Back to CRM
@@ -84,7 +84,7 @@ export default function DoctorPatientProfilePage() {
             </div>
 
             {loading ? (
-                <div className="card" style={{ textAlign: 'center', padding: '2rem', color: 'var(--text-mid)' }}>Loading patient details...</div>
+                <div className="card" style={{ textAlign: 'center', padding: '2rem', color: 'var(--text-mid)' }}>Loading patient details…</div>
             ) : error ? (
                 <div className="card" style={{ textAlign: 'center', padding: '2rem', color: 'var(--danger)' }}>{error}</div>
             ) : !payload ? (
@@ -114,7 +114,7 @@ export default function DoctorPatientProfilePage() {
                     </div>
 
                     <div className="card" style={{ marginBottom: '1rem', overflowX: 'auto' }}>
-                        <h3 style={{ marginBottom: '0.8rem' }}>Bookings With You</h3>
+                        <h3 style={{ marginBottom: '0.8rem' }}>Bookings with you</h3>
                         <table className="queue-crm-table">
                             <thead>
                                 <tr>
@@ -151,7 +151,7 @@ export default function DoctorPatientProfilePage() {
                     </div>
 
                     <div className="card" style={{ marginBottom: '1rem', overflowX: 'auto' }}>
-                        <h3 style={{ marginBottom: '0.8rem' }}>Records Added By You</h3>
+                        <h3 style={{ marginBottom: '0.8rem' }}>Records you added</h3>
                         <table className="queue-crm-table">
                             <thead>
                                 <tr>
@@ -177,7 +177,7 @@ export default function DoctorPatientProfilePage() {
                     </div>
 
                     <div className="card" style={{ overflowX: 'auto' }}>
-                        <h3 style={{ marginBottom: '0.8rem' }}>Medications Prescribed By You</h3>
+                        <h3 style={{ marginBottom: '0.8rem' }}>Medicines you prescribed</h3>
                         <table className="queue-crm-table">
                             <thead>
                                 <tr>

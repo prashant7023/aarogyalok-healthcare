@@ -4,11 +4,11 @@
 
 .symptom-disclaimer {
   background: var(--warning-soft);
-  border: 1px solid #f0d991;
+  border: 1px solid var(--warn-line);
   border-radius: 12px;
   padding: 1rem 1.25rem;
   font-size: 0.9rem;
-  color: #8e6700;
+  color: var(--warn);
   margin-bottom: 1.2rem;
   display: flex;
   gap: 0.75rem;
@@ -30,6 +30,6 @@
 .symptom-result-card {
   position: relative;
   padding: 1.3rem;
-  border-color: #c7dcf6;
-  background: #f7fbff;
+  border-color: var(--accent-100);
+  background: var(--accent-50);
 }

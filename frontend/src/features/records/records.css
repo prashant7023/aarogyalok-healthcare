@@ -4,8 +4,8 @@
 
 .records-highlight-card {
   margin-bottom: 1.2rem;
-  background: #f7fbff;
-  border: 1px solid #c7dcf6;
+  background: var(--accent-50);
+  border: 1px solid var(--accent-100);
 }
 
 .records-grid {

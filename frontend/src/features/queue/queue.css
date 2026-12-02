@@ -42,7 +42,7 @@
 }
 
 .queue-list-row:hover {
-  background: #f9fbff;
+  background: var(--accent-50);
 }
 
 .queue-list-main {
@@ -103,7 +103,7 @@
   align-items: center;
   justify-content: center;
   color: var(--primary);
-  background: rgba(110, 177, 255, 0.12);
+  background: var(--accent-50);
 }
 
 .queue-crm-kpi-meta p {

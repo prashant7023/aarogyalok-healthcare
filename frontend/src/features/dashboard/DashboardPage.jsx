@@ -1,12 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import useAuthStore from '../auth/authStore';
-import { Activity, Pill, Users, FileText, Clock3, TrendingUp, User, Search } from 'lucide-react';
+import { Activity, Pill, Users, FileText, Clock3, TrendingUp, Search } from 'lucide-react';
 import api from '../../shared/utils/api';
 import {
     ResponsiveContainer,
-    RadialBarChart,
-    RadialBar,
-    PolarAngleAxis,
     BarChart,
     Bar,
     CartesianGrid,
@@ -32,43 +30,51 @@ const getHighestSeverity = (reports = []) => {
     return values.reduce((max, s) => (SEV_SCORE[s] > SEV_SCORE[max] ? s : max), 'mild');
 };
 
-function CircularStat({ label, value, subtitle, color = '#2563eb' }) {
-    const safe = clamp(Number(value) || 0, 0, 100);
-    const chartData = [{ name: label, value: safe }];
+// Chart palette: literal hex because Recharts copies colours into SVG attributes
+// and its tooltip. Four clearly different hues, ink first, pine as the accent.
+const CHART = {
+    ink: '#151a16',
+    pine: '#1f6b4f',
+    amber: '#b7791f',
+    red: '#b42318',
+    grid: '#e6e8e3',
+    axis: '#687069',
+};
 
+const tooltipStyle = {
+    contentStyle: { border: '1px solid #dcdfd9', borderRadius: 6, boxShadow: 'none', fontSize: 13, fontFamily: 'var(--font-ui)' },
+    labelStyle: { color: '#151a16', fontWeight: 600 },
+};
+
+// A plain labelled meter. Replaces the radial gauges.
+function Meter({ label, value, caption, tone = 'pine' }) {
+    const safe = clamp(Number(value) || 0, 0, 100);
     return (
-        <div style={{ background: '#f8fafc', border: '1px solid var(--border)', borderRadius: '10px', padding: '0.8rem', display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-            <div style={{ width: 78, height: 78, position: 'relative', flexShrink: 0 }}>
-                <ResponsiveContainer width="100%" height="100%">
-                    <RadialBarChart cx="50%" cy="50%" innerRadius="70%" outerRadius="100%" data={chartData} startAngle={90} endAngle={-270}>
-                        <PolarAngleAxis type="number" domain={[0, 100]} tick={false} />
-                        <RadialBar dataKey="value" cornerRadius={10} fill={color} background={{ fill: '#e2e8f0' }} isAnimationActive animationDuration={900} />
-                    </RadialBarChart>
-                </ResponsiveContainer>
-                <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '14px', fontWeight: 700, color: '#0f172a' }}>
-                    {safe}%
-                </div>
+        <div style={{ padding: '1rem 1.1rem' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '0.75rem' }}>
+                <span style={{ fontSize: '0.88rem', color: 'var(--ink-3)' }}>{label}</span>
+                <span className="stat-value" style={{ fontSize: '1.35rem' }}>{safe}%</span>
             </div>
-            <div>
-                <div style={{ fontSize: '0.78rem', color: 'var(--text-light)', marginBottom: '0.2rem' }}>{label}</div>
-                <div style={{ fontSize: '1rem', fontWeight: 700 }}>{subtitle}</div>
+            <div style={{ height: 6, background: 'var(--sunk)', border: '1px solid var(--line)', borderRadius: 3, marginTop: '0.6rem', overflow: 'hidden' }}>
+                <div style={{ width: `${safe}%`, height: '100%', background: CHART[tone] }} />
             </div>
+            {caption && <div style={{ fontSize: '0.82rem', color: 'var(--ink-4)', marginTop: '0.45rem' }}>{caption}</div>}
         </div>
     );
 }
 
-function BarTrend({ title, items = [], color = '#2563eb' }) {
+function BarTrend({ title, items = [], color = CHART.pine }) {
     return (
-        <div style={{ background: '#f8fafc', border: '1px solid var(--border)', borderRadius: '10px', padding: '0.8rem', minHeight: 200 }}>
-            <div style={{ fontSize: '0.8rem', color: 'var(--text-light)', marginBottom: '0.5rem' }}>{title}</div>
-            <div style={{ width: '100%', height: 150 }}>
+        <div style={{ padding: '1rem 1.1rem' }}>
+            <div style={{ fontSize: '0.88rem', color: 'var(--ink-3)', marginBottom: '0.5rem' }}>{title}</div>
+            <div style={{ width: '100%', height: 160 }}>
                 <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={items} margin={{ top: 8, right: 8, left: 0, bottom: 4 }}>
-                        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
-                        <XAxis dataKey="label" tick={{ fontSize: 10, fill: '#94a3b8' }} interval={0} angle={-15} textAnchor="end" height={42} />
-                        <YAxis allowDecimals={false} tick={{ fontSize: 10, fill: '#94a3b8' }} width={26} />
-                        <Tooltip cursor={{ fill: 'rgba(148, 163, 184, 0.08)' }} />
-                        <Bar dataKey="value" fill={color} radius={[6, 6, 0, 0]} isAnimationActive animationDuration={850} />
+                    <BarChart data={items} margin={{ top: 6, right: 4, left: -8, bottom: 0 }}>
+                        <CartesianGrid vertical={false} stroke={CHART.grid} />
+                        <XAxis dataKey="label" tick={{ fontSize: 11, fill: CHART.axis }} tickLine={false} axisLine={{ stroke: CHART.grid }} interval={0} />
+                        <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: CHART.axis }} tickLine={false} axisLine={false} width={28} />
+                        <Tooltip cursor={{ fill: 'rgba(21,26,22,0.04)' }} {...tooltipStyle} />
+                        <Bar dataKey="value" fill={color} radius={[2, 2, 0, 0]} maxBarSize={36} isAnimationActive={false} />
                     </BarChart>
                 </ResponsiveContainer>
             </div>
@@ -86,39 +92,37 @@ function AnalyticsLineChart({ title, subtitle, labels = [], series = [] }) {
     });
 
     return (
-        <div style={{ background: '#fff', border: '1px solid var(--border)', borderRadius: '12px', padding: '0.85rem 0.9rem', minHeight: 300 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'start', gap: '0.7rem', marginBottom: '0.6rem', flexWrap: 'wrap' }}>
+        <div style={{ padding: '1rem 1.1rem' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.75rem', marginBottom: '0.75rem', flexWrap: 'wrap' }}>
                 <div>
-                    <div style={{ fontSize: '0.92rem', fontWeight: 700, color: '#0f172a' }}>{title}</div>
-                    {subtitle && <div style={{ fontSize: '0.76rem', color: 'var(--text-light)' }}>{subtitle}</div>}
+                    <div className="panel-title" style={{ marginBottom: '0.15rem' }}>{title}</div>
+                    {subtitle && <div style={{ fontSize: '0.85rem', color: 'var(--ink-3)' }}>{subtitle}</div>}
                 </div>
-                <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap' }}>
+                <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
                     {series.map((s) => (
-                        <span key={s.key} style={{ fontSize: '0.72rem', color: '#334155', display: 'inline-flex', alignItems: 'center', gap: '0.3rem', background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '999px', padding: '0.18rem 0.5rem' }}>
-                            <span style={{ width: 8, height: 8, borderRadius: '999px', background: s.color }} /> {s.label}
+                        <span key={s.key} style={{ fontSize: '0.85rem', color: 'var(--ink-2)', display: 'inline-flex', alignItems: 'center', gap: '0.4rem' }}>
+                            <span style={{ width: 14, height: 2, background: s.color }} /> {s.label}
                         </span>
                     ))}
                 </div>
             </div>
-            <div style={{ width: '100%', height: 250 }}>
+            <div style={{ width: '100%', height: 240 }}>
                 <ResponsiveContainer width="100%" height="100%">
-                    <LineChart data={chartData} margin={{ top: 10, right: 6, left: 6, bottom: 10 }}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
-                        <XAxis dataKey="label" tick={{ fontSize: 11, fill: '#94a3b8' }} />
-                        <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#94a3b8' }} width={30} />
-                        <Tooltip />
+                    <LineChart data={chartData} margin={{ top: 6, right: 8, left: -8, bottom: 0 }}>
+                        <CartesianGrid vertical={false} stroke={CHART.grid} />
+                        <XAxis dataKey="label" tick={{ fontSize: 11, fill: CHART.axis }} tickLine={false} axisLine={{ stroke: CHART.grid }} />
+                        <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: CHART.axis }} tickLine={false} axisLine={false} width={28} />
+                        <Tooltip {...tooltipStyle} />
                         {series.map((s) => (
                             <Line
                                 key={s.key}
-                                type="monotone"
+                                type="linear"
                                 dataKey={s.key}
                                 stroke={s.color}
-                                strokeWidth={2.6}
-                                dot={{ r: 3 }}
-                                activeDot={{ r: 5 }}
-                                isAnimationActive
-                                animationDuration={900}
-                                animationEasing="ease-out"
+                                strokeWidth={2}
+                                dot={false}
+                                activeDot={{ r: 4 }}
+                                isAnimationActive={false}
                             />
                         ))}
                     </LineChart>
@@ -127,6 +131,26 @@ function AnalyticsLineChart({ title, subtitle, labels = [], series = [] }) {
         </div>
     );
 }
+
+// Label / value row used for "right now" and report sections.
+function Row({ label, value, sub }) {
+    return (
+        <div className="dash-row">
+            <span className="dash-row-label">{label}</span>
+            <span className="dash-row-value">
+                {value}
+                {sub && <span className="dash-row-sub">{sub}</span>}
+            </span>
+        </div>
+    );
+}
+
+const greeting = () => {
+    const h = new Date().getHours();
+    if (h < 12) return 'Good morning';
+    if (h < 17) return 'Good afternoon';
+    return 'Good evening';
+};
 
 export default function DashboardPage() {
     const { user } = useAuthStore();
@@ -268,7 +292,7 @@ export default function DashboardPage() {
                     queueData,
                     doctorAnalytics: doctorAnalyticsRes.status === 'fulfilled' ? (doctorAnalyticsRes.value?.data?.data || null) : null,
                 });
-            } catch (_) {
+            } catch {
                 if (!mounted) return;
                 setError('Could not load complete analytics. Some cards may show 0.');
             } finally {
@@ -284,39 +308,39 @@ export default function DashboardPage() {
         if (isProviderRole) {
             return [
                 {
-                    label: 'My Total Appointments',
+                    label: 'OPD sessions',
                     value: analytics.doctorTotalAppointments,
-                    hint: 'All sessions created by you',
+                    hint: 'All sessions you opened',
                     icon: Users,
                 },
                 {
-                    label: 'Patient Bookings',
+                    label: 'Tokens booked',
                     value: analytics.queuePrimary,
-                    hint: 'All bookings across your appointments',
+                    hint: 'Across all your sessions',
                     icon: Clock3,
                 },
                 {
-                    label: 'Completed Sessions',
+                    label: 'Sessions completed',
                     value: analytics.doctorCompletedSessions,
-                    hint: 'Consultations completed successfully',
+                    hint: 'Fully seen through',
                     icon: Activity,
                 },
                 {
-                    label: 'Active Sessions',
+                    label: 'Sessions open',
                     value: analytics.doctorActiveSessions,
                     hint: `Cancelled: ${analytics.doctorCancelledSessions}`,
                     icon: TrendingUp,
                 },
                 {
-                    label: 'Avg Tokens / Session',
+                    label: 'Tokens per session',
                     value: analytics.doctorAvgTokens,
-                    hint: 'Average queue tokens per appointment',
+                    hint: 'Average',
                     icon: Users,
                 },
                 {
-                    label: 'Patient Records',
+                    label: 'Patient records',
                     value: analytics.records,
-                    hint: 'Total records accessible to you',
+                    hint: 'Of patients you have seen',
                     icon: FileText,
                 },
             ];
@@ -324,50 +348,45 @@ export default function DashboardPage() {
 
         return [
             {
-                label: 'Symptom Analyses',
+                label: 'Symptom checks',
                 value: analytics.symptomChecks,
                 hint: `Highest severity: ${analytics.highestSeverity}`,
                 icon: Activity,
             },
             {
-                label: 'Active Medications',
+                label: 'Active medicines',
                 value: analytics.medications,
-                hint: 'Current medication plans',
+                hint: 'With reminders on',
                 icon: Pill,
             },
             {
-                label: 'Adherence (7 Days)',
+                label: 'Doses on time',
                 value: `${analytics.adherenceRate}%`,
-                hint: 'Dose completion ratio',
+                hint: 'Last 7 days',
                 icon: TrendingUp,
             },
             {
-                label: 'My Health Records',
+                label: 'Records',
                 value: analytics.records,
-                hint: 'Uploaded clinical documents',
+                hint: 'Reports and prescriptions',
                 icon: FileText,
             },
             {
-                label: 'Active Queue Tokens',
+                label: 'Tokens waiting',
                 value: analytics.queuePrimary,
-                hint: 'Awaiting consultation',
+                hint: 'Not yet seen',
                 icon: Users,
             },
             {
-                label: 'Total Bookings',
+                label: 'Tokens booked',
                 value: analytics.queueSecondary,
-                hint: 'All queue bookings',
+                hint: 'All time',
                 icon: Clock3,
             },
         ];
     }, [analytics, isProviderRole]);
 
-    const roleLabel = isEndUserRole ? 'Patient/User' : (isProviderRole ? 'Doctor/Admin' : role);
-    const adherenceBand = analytics.adherenceRate >= 80 ? 'Good' : analytics.adherenceRate >= 50 ? 'Average' : 'Needs Attention';
-    const reportTitle = isEndUserRole ? 'Personalized Report' : 'Dashboard Analytics';
-    const reportSubtitle = isEndUserRole
-        ? 'Your health activity snapshot built from symptoms, medication, queue, and records data.'
-        : 'Platform analytics across clinical operations.';
+    const adherenceBand = analytics.adherenceRate >= 80 ? 'Good' : analytics.adherenceRate >= 50 ? 'Average' : 'Needs attention';
 
     const presentSnapshot = useMemo(() => {
         const latestSymptom = [...reportData.symptomHistory]
@@ -583,7 +602,7 @@ export default function DashboardPage() {
                 { label: 'Active', value: active },
                 { label: 'Completed', value: completed },
                 { label: 'Cancelled', value: cancelled },
-                { label: 'Tokens Issued', value: analytics.queueSecondary },
+                { label: 'Tokens issued', value: analytics.queueSecondary },
             ],
         };
     }, [analytics, reportData.queueData, reportData.doctorAnalytics]);
@@ -653,9 +672,9 @@ export default function DashboardPage() {
     };
 
     const fmt = (d) => {
-        if (!d) return '—';
+        if (!d) return '';
         const dt = new Date(d);
-        if (Number.isNaN(dt.getTime())) return '—';
+        if (Number.isNaN(dt.getTime())) return '';
         return dt.toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
     };
 
@@ -665,383 +684,272 @@ export default function DashboardPage() {
         return `${BASE_URL}${fileUrl.startsWith('/') ? fileUrl : `/${fileUrl}`}`;
     };
 
+    const firstName = user?.name?.split(' ')[0] || '';
+    const dash = (v) => (loading ? '…' : v);
+    const report = patientReport;
+
     return (
         <div className="fade-in">
-            <div className="card" style={{ marginBottom: '1rem', padding: '1.4rem' }}>
-                <div className="badge badge-blue" style={{ marginBottom: '0.65rem' }}>ArogyaLok Platform</div>
-                <h1 style={{ marginBottom: '0.35rem' }}>
-                    {reportTitle}: {user?.name?.split(' ')[0] || 'User'}
-                </h1>
-                <p style={{ maxWidth: 680 }}>
-                    {reportSubtitle}
-                </p>
-                <div style={{ marginTop: '0.9rem', display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
-                    <span className="badge badge-gray">Role: {roleLabel}</span>
-                    <span className="badge badge-green">{isEndUserRole ? 'Patient Specific' : 'Analytics Mode'}</span>
+            <div className="page-header">
+                <div>
+                    <h1>{greeting()}{firstName ? `, ${firstName}` : ''}</h1>
+                    <p>
+                        {isProviderRole
+                            ? 'Your sessions, bookings and patients at a glance.'
+                            : 'Where things stand with your tokens, medicines and records.'}
+                    </p>
+                </div>
+                <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+                    {isProviderRole ? (
+                        <>
+                            <Link to="/queue" className="btn btn-secondary">Open queue</Link>
+                            <Link to="/queue/create-appointment" className="btn btn-primary">New OPD session</Link>
+                        </>
+                    ) : (
+                        <>
+                            <Link to="/queue" className="btn btn-secondary">Book a token</Link>
+                            <Link to="/symptom" className="btn btn-primary">Check symptoms</Link>
+                        </>
+                    )}
                 </div>
             </div>
 
-            {error && (
-                <div className="form-error" style={{ marginBottom: '0.8rem' }}>
-                    {error}
-                </div>
-            )}
+            {error && <div className="alert alert-warn" style={{ marginBottom: '1rem' }}>{error}</div>}
 
-            <div className="stats-grid" style={{ marginBottom: '1rem' }}>
-                {cards.map((s) => {
-                    const Icon = s.icon;
-                    return (
-                        <div className="stat-card" key={s.label}>
-                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.6rem', marginBottom: '0.35rem' }}>
-                                <div className="stat-label">{s.label}</div>
-                                <Icon size={15} color="var(--text-light)" />
-                            </div>
-                            <div className="stat-value">{loading ? '...' : s.value}</div>
-                            <div style={{ fontSize: '0.78rem', color: 'var(--text-light)', marginTop: '0.25rem' }}>{s.hint}</div>
-                        </div>
-                    );
-                })}
+            <div className="stats-grid">
+                {cards.map((s) => (
+                    <div className="stat-card" key={s.label}>
+                        <div className="stat-label">{s.label}</div>
+                        <div className="stat-value">{dash(s.value)}</div>
+                        <div style={{ fontSize: '0.82rem', color: 'var(--ink-4)', marginTop: '0.3rem' }}>{s.hint}</div>
+                    </div>
+                ))}
             </div>
-
-            {isProviderRole && (
-                <div className="card" style={{ padding: '1rem 1.1rem', marginBottom: '1rem' }}>
-                    <h3 style={{ fontSize: '0.98rem', marginBottom: '0.7rem' }}>Doctor Performance Graphs</h3>
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(250px,1fr))', gap: '0.75rem' }}>
-                        <CircularStat
-                            label="Active sessions ratio (30d)"
-                            value={loading ? 0 : doctorGraphData.activePct}
-                            subtitle={loading ? 'Loading...' : `${analytics.doctorActiveSessions} active`}
-                            color="#16a34a"
-                        />
-                        <CircularStat
-                            label="Completed sessions ratio (30d)"
-                            value={loading ? 0 : doctorGraphData.completedPct}
-                            subtitle={loading ? 'Loading...' : `${analytics.doctorCompletedSessions} completed`}
-                            color="#f59e0b"
-                        />
-                        <BarTrend
-                            title="Clinical workload summary"
-                            items={loading ? [{ label: 'Active', value: 0 }, { label: 'Completed', value: 0 }, { label: 'Cancelled', value: 0 }, { label: 'Tokens Issued', value: 0 }] : doctorGraphData.bars}
-                            color="#2563eb"
-                        />
-                    </div>
-
-                    <div style={{ marginTop: '0.75rem' }}>
-                        <AnalyticsLineChart
-                            title="Doctor booking trend (last 14 days)"
-                            subtitle="Bookings, done, and cancelled activity day by day"
-                            labels={loading ? Array.from({ length: 14 }, (_, i) => `D${i + 1}`) : doctorGraphData.labels}
-                            series={[
-                                {
-                                    key: 'bookings',
-                                    label: 'Bookings',
-                                    color: '#2563eb',
-                                    data: loading ? Array(14).fill(0) : doctorGraphData.bookingDaily,
-                                },
-                                {
-                                    key: 'done',
-                                    label: 'Done',
-                                    color: '#16a34a',
-                                    data: loading ? Array(14).fill(0) : doctorGraphData.completedDaily,
-                                },
-                                {
-                                    key: 'cancelled',
-                                    label: 'Cancelled',
-                                    color: '#dc2626',
-                                    data: loading ? Array(14).fill(0) : doctorGraphData.cancelledDaily,
-                                },
-                            ]}
-                        />
-                    </div>
-                </div>
-            )}
 
             {isProviderRole && (
                 <>
-                    <div className="card" style={{ padding: '1rem 1.1rem', marginBottom: '1rem' }}>
-                        <h3 style={{ fontSize: '0.98rem', marginBottom: '0.6rem' }}>Patient Full Report (Doctor View)</h3>
-                        <form onSubmit={handlePatientSearch} style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap', alignItems: 'center' }}>
+                    <section className="card" style={{ padding: 0, marginBottom: '1.5rem' }}>
+                        <div className="dash-split">
+                            <Meter
+                                label="Sessions still active (30 days)"
+                                value={loading ? 0 : doctorGraphData.activePct}
+                                caption={loading ? 'Loading…' : `${analytics.doctorActiveSessions} active`}
+                                tone="pine"
+                            />
+                            <Meter
+                                label="Sessions completed (30 days)"
+                                value={loading ? 0 : doctorGraphData.completedPct}
+                                caption={loading ? 'Loading…' : `${analytics.doctorCompletedSessions} completed`}
+                                tone="ink"
+                            />
+                            <BarTrend
+                                title="Workload"
+                                items={loading ? [{ label: 'Active', value: 0 }, { label: 'Completed', value: 0 }, { label: 'Cancelled', value: 0 }, { label: 'Tokens', value: 0 }] : doctorGraphData.bars}
+                                color={CHART.ink}
+                            />
+                        </div>
+                        <div style={{ borderTop: '1px solid var(--line)' }}>
+                            <AnalyticsLineChart
+                                title="Bookings, last 14 days"
+                                subtitle="New tokens, completed consultations and cancellations per day."
+                                labels={loading ? Array.from({ length: 14 }, (_, i) => `D${i + 1}`) : doctorGraphData.labels}
+                                series={[
+                                    { key: 'bookings', label: 'Booked', color: CHART.ink, data: loading ? Array(14).fill(0) : doctorGraphData.bookingDaily },
+                                    { key: 'done', label: 'Seen', color: CHART.pine, data: loading ? Array(14).fill(0) : doctorGraphData.completedDaily },
+                                    { key: 'cancelled', label: 'Cancelled', color: CHART.red, data: loading ? Array(14).fill(0) : doctorGraphData.cancelledDaily },
+                                ]}
+                            />
+                        </div>
+                    </section>
+
+                    <section className="card" style={{ marginBottom: '1.5rem' }}>
+                        <h2 className="panel-title" style={{ fontSize: '1.1rem' }}>Look up a patient</h2>
+                        <p style={{ fontSize: '0.9rem', marginBottom: '0.9rem' }}>
+                            You can open the full history of patients you have already consulted.
+                        </p>
+                        <form onSubmit={handlePatientSearch} style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
                             <input
                                 className="input"
                                 type="email"
                                 value={patientEmail}
                                 onChange={(ev) => setPatientEmail(ev.target.value)}
-                                placeholder="Enter patient email"
-                                style={{ flex: 1, minWidth: '240px' }}
+                                placeholder="Patient's email"
+                                aria-label="Patient email"
+                                style={{ flex: '1 1 260px' }}
                             />
                             <button className="btn btn-primary" type="submit" disabled={patientSearchLoading}>
-                                <Search size={16} /> {patientSearchLoading ? 'Searching...' : 'Load Report'}
+                                <Search size={16} /> {patientSearchLoading ? 'Searching…' : 'Open history'}
                             </button>
                         </form>
-                        {patientSearchError && <p style={{ marginTop: '0.55rem', color: '#dc2626', fontSize: '0.84rem' }}>{patientSearchError}</p>}
-                    </div>
+                        {patientSearchError && <div className="alert alert-error" style={{ marginTop: '0.75rem' }}>{patientSearchError}</div>}
 
-                    {selectedPatient && (
-                        <div className="card" style={{ padding: '1rem 1.1rem', marginBottom: '1rem' }}>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.6rem' }}>
-                                <User size={16} color="#3b82f6" />
-                                <strong>{selectedPatient.name}</strong>
-                                <span style={{ color: 'var(--text-light)', fontSize: '0.82rem' }}>{selectedPatient.email}</span>
-                            </div>
-
-                            {patientReportLoading ? (
-                                <p style={{ fontSize: '0.86rem', color: 'var(--text-light)' }}>Loading patient report...</p>
-                            ) : patientReport ? (
-                                <div style={{ display: 'grid', gap: '0.75rem' }}>
-                                    <div style={{ background: '#f8fafc', border: '1px solid var(--border)', borderRadius: '10px', padding: '0.75rem' }}>
-                                        <div style={{ fontSize: '0.78rem', color: 'var(--text-light)', marginBottom: '0.3rem' }}>Recovery Summary</div>
-                                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(220px,1fr))', gap: '0.55rem' }}>
-                                            <div><strong>Latest severity:</strong> {patientReport.recoverySummary?.latestSeverity || '—'}</div>
-                                            <div><strong>Active medications:</strong> {patientReport.recoverySummary?.activeMedicationCount ?? 0}</div>
-                                            <div><strong>Total consultations:</strong> {patientReport.recoverySummary?.totalConsultations ?? 0}</div>
-                                            <div><strong>Last consulted doctor:</strong> {patientReport.recoverySummary?.lastConsultedDoctor || '—'}</div>
-                                            <div><strong>Last consultation date:</strong> {fmt(patientReport.recoverySummary?.lastConsultationDate)}</div>
-                                        </div>
-                                    </div>
-
-                                    <div style={{ background: '#f8fafc', border: '1px solid var(--border)', borderRadius: '10px', padding: '0.75rem' }}>
-                                        <div style={{ fontSize: '0.78rem', color: 'var(--text-light)', marginBottom: '0.3rem' }}>History Snapshot</div>
-                                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(180px,1fr))', gap: '0.55rem' }}>
-                                            <div><strong>Symptom reports:</strong> {patientReport.symptoms?.length || 0}</div>
-                                            <div><strong>Health records:</strong> {patientReport.records?.length || 0}</div>
-                                            <div><strong>Consultation history:</strong> {patientReport.consultations?.length || 0}</div>
-                                            <div><strong>Medication plans:</strong> {patientReport.medications?.length || 0}</div>
-                                        </div>
-                                    </div>
-
-                                    <div style={{ background: '#f8fafc', border: '1px solid var(--border)', borderRadius: '10px', padding: '0.75rem' }}>
-                                        <div style={{ fontSize: '0.78rem', color: 'var(--text-light)', marginBottom: '0.3rem' }}>Blood Tests</div>
-                                        {(patientReport.bloodTests || []).length === 0 ? (
-                                            <div style={{ fontSize: '0.84rem', color: 'var(--text-light)' }}>No blood test records found.</div>
-                                        ) : (
-                                            <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.84rem' }}>
-                                                {patientReport.bloodTests.slice(0, 5).map((r) => (
-                                                    <li key={r._id}>{r.title} ({fmt(r.createdAt)})</li>
-                                                ))}
-                                            </ul>
-                                        )}
-                                    </div>
-
-                                    <div style={{ background: '#f8fafc', border: '1px solid var(--border)', borderRadius: '10px', padding: '0.75rem' }}>
-                                        <div style={{ fontSize: '0.78rem', color: 'var(--text-light)', marginBottom: '0.3rem' }}>Prescriptions & Medications</div>
-                                        {(patientReport.prescribedMedicines || []).length === 0 ? (
-                                            <div style={{ fontSize: '0.84rem', color: 'var(--text-light)' }}>No extracted prescriptions found.</div>
-                                        ) : (
-                                            <div style={{ display: 'grid', gap: '0.35rem' }}>
-                                                {patientReport.prescribedMedicines.slice(0, 8).map((m, idx) => (
-                                                    <div key={`${m.name}-${idx}`} style={{ fontSize: '0.84rem' }}>
-                                                        • <strong>{m.name || 'Medicine'}</strong>
-                                                        {m.dosage ? ` | ${m.dosage}` : ''}
-                                                        {m.frequency ? ` | ${m.frequency}` : ''}
-                                                        {m.duration ? ` | ${m.duration}` : ''}
-                                                    </div>
-                                                ))}
-                                            </div>
-                                        )}
-                                    </div>
-
-                                    <div style={{ background: '#f8fafc', border: '1px solid var(--border)', borderRadius: '10px', padding: '0.75rem' }}>
-                                        <div style={{ fontSize: '0.78rem', color: 'var(--text-light)', marginBottom: '0.3rem' }}>Consultation History</div>
-                                        {(patientReport.consultations || []).length === 0 ? (
-                                            <div style={{ fontSize: '0.84rem', color: 'var(--text-light)' }}>No consultation history found.</div>
-                                        ) : (
-                                            <BarTrend
-                                                title="Consultancy history (last 6 months)"
-                                                items={patientConsultationBars.length ? patientConsultationBars : [{ label: 'No data', value: 0 }]}
-                                                color="#7c3aed"
-                                            />
-                                        )}
-                                    </div>
-
-                                    <div style={{ background: '#f8fafc', border: '1px solid var(--border)', borderRadius: '10px', padding: '0.75rem' }}>
-                                        <div style={{ fontSize: '0.78rem', color: 'var(--text-light)', marginBottom: '0.3rem' }}>Uploaded PDFs</div>
-                                        {(patientReport.uploadedPdfs || []).length === 0 ? (
-                                            (patientReport.uploadedFiles || []).length === 0 ? (
-                                                <div style={{ fontSize: '0.84rem', color: 'var(--text-light)' }}>No uploaded files found for this patient.</div>
-                                            ) : (
-                                                <div style={{ display: 'grid', gap: '0.4rem' }}>
-                                                    {(patientReport.uploadedFiles || []).slice(0, 10).map((f) => (
-                                                        <a
-                                                            key={f._id}
-                                                            href={resolveFileUrl(f.fileUrl)}
-                                                            target="_blank"
-                                                            rel="noreferrer"
-                                                            style={{ fontSize: '0.84rem', color: '#2563eb', textDecoration: 'none' }}
-                                                        >
-                                                            {f.title || 'Uploaded file'} ({fmt(f.createdAt)})
-                                                        </a>
-                                                    ))}
-                                                </div>
-                                            )
-                                        ) : (
-                                            <div style={{ display: 'grid', gap: '0.4rem' }}>
-                                                {patientReport.uploadedPdfs.slice(0, 10).map((p) => (
-                                                    <a
-                                                        key={p._id}
-                                                        href={resolveFileUrl(p.fileUrl)}
-                                                        target="_blank"
-                                                        rel="noreferrer"
-                                                        style={{ fontSize: '0.84rem', color: '#2563eb', textDecoration: 'none' }}
-                                                    >
-                                                        {p.title || 'Prescription PDF'} ({fmt(p.createdAt)})
-                                                    </a>
-                                                ))}
-                                            </div>
-                                        )}
-                                    </div>
+                        {selectedPatient && (
+                            <div style={{ marginTop: '1.5rem', borderTop: '1px solid var(--line)', paddingTop: '1.25rem' }}>
+                                <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.6rem', flexWrap: 'wrap', marginBottom: '1rem' }}>
+                                    <h3 style={{ fontSize: '1.15rem' }}>{selectedPatient.name}</h3>
+                                    <span style={{ color: 'var(--ink-3)', fontSize: '0.9rem' }}>{selectedPatient.email}</span>
                                 </div>
-                            ) : (
-                                <p style={{ fontSize: '0.86rem', color: 'var(--text-light)' }}>Search a patient to view full clinical report.</p>
-                            )}
-                        </div>
-                    )}
-                </>
-            )}
 
-            {isEndUserRole && (
-                <div className="card" style={{ padding: '1rem 1.1rem', marginBottom: '1rem' }}>
-                    <h3 style={{ fontSize: '0.98rem', marginBottom: '0.7rem' }}>Personalized Insights</h3>
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(220px,1fr))', gap: '0.7rem' }}>
-                        <div style={{ background: '#f8fafc', border: '1px solid var(--border)', borderRadius: '10px', padding: '0.75rem' }}>
-                            <div style={{ fontSize: '0.75rem', color: 'var(--text-light)', marginBottom: '0.25rem' }}>Symptom checks (7 days)</div>
-                            <div style={{ fontSize: '1.2rem', fontWeight: 700 }}>{loading ? '...' : analytics.symptomChecks7d}</div>
-                        </div>
-                        <div style={{ background: '#f8fafc', border: '1px solid var(--border)', borderRadius: '10px', padding: '0.75rem' }}>
-                            <div style={{ fontSize: '0.75rem', color: 'var(--text-light)', marginBottom: '0.25rem' }}>Today reminders pending</div>
-                            <div style={{ fontSize: '1.2rem', fontWeight: 700 }}>{loading ? '...' : analytics.remindersPendingToday}</div>
-                        </div>
-                        <div style={{ background: '#f8fafc', border: '1px solid var(--border)', borderRadius: '10px', padding: '0.75rem' }}>
-                            <div style={{ fontSize: '0.75rem', color: 'var(--text-light)', marginBottom: '0.25rem' }}>Today reminders total</div>
-                            <div style={{ fontSize: '1.2rem', fontWeight: 700 }}>{loading ? '...' : analytics.remindersToday}</div>
-                        </div>
-                        <div style={{ background: '#f8fafc', border: '1px solid var(--border)', borderRadius: '10px', padding: '0.75rem' }}>
-                            <div style={{ fontSize: '0.75rem', color: 'var(--text-light)', marginBottom: '0.25rem' }}>Adherence status</div>
-                            <div style={{ fontSize: '1.2rem', fontWeight: 700 }}>{loading ? '...' : adherenceBand}</div>
-                        </div>
-                    </div>
-                </div>
+                                {patientReportLoading ? (
+                                    <p style={{ fontSize: '0.9rem' }}>Loading history…</p>
+                                ) : report ? (
+                                    <div className="dash-two-col">
+                                        <div>
+                                            <div className="dash-subhead">Summary</div>
+                                            <Row label="Latest severity" value={<span style={{ textTransform: 'capitalize' }}>{report.recoverySummary?.latestSeverity || 'Not recorded'}</span>} />
+                                            <Row label="Active medicines" value={report.recoverySummary?.activeMedicationCount ?? 0} />
+                                            <Row label="Consultations" value={report.recoverySummary?.totalConsultations ?? 0} />
+                                            <Row label="Last seen by" value={report.recoverySummary?.lastConsultedDoctor || 'Not recorded'} sub={fmt(report.recoverySummary?.lastConsultationDate)} />
+                                            <Row label="Symptom checks" value={report.symptoms?.length || 0} />
+                                            <Row label="Records on file" value={report.records?.length || 0} />
+
+                                            <div className="dash-subhead" style={{ marginTop: '1.25rem' }}>Prescribed medicines</div>
+                                            {(report.prescribedMedicines || []).length === 0 ? (
+                                                <p style={{ fontSize: '0.9rem' }}>None extracted from prescriptions yet.</p>
+                                            ) : (
+                                                report.prescribedMedicines.slice(0, 8).map((m, idx) => (
+                                                    <Row
+                                                        key={`${m.name}-${idx}`}
+                                                        label={m.name || 'Medicine'}
+                                                        value={[m.dosage, m.frequency, m.duration].filter(Boolean).join(', ') || 'No dose details'}
+                                                    />
+                                                ))
+                                            )}
+                                        </div>
+
+                                        <div>
+                                            <div className="dash-subhead">Blood tests</div>
+                                            {(report.bloodTests || []).length === 0 ? (
+                                                <p style={{ fontSize: '0.9rem' }}>No blood test reports on file.</p>
+                                            ) : (
+                                                report.bloodTests.slice(0, 5).map((r) => <Row key={r._id} label={r.title} value={fmt(r.createdAt)} />)
+                                            )}
+
+                                            <div className="dash-subhead" style={{ marginTop: '1.25rem' }}>Files</div>
+                                            {[...(report.uploadedPdfs?.length ? report.uploadedPdfs : report.uploadedFiles || [])].length === 0 ? (
+                                                <p style={{ fontSize: '0.9rem' }}>No files uploaded.</p>
+                                            ) : (
+                                                (report.uploadedPdfs?.length ? report.uploadedPdfs : report.uploadedFiles).slice(0, 10).map((f) => (
+                                                    <Row
+                                                        key={f._id}
+                                                        label={<a href={resolveFileUrl(f.fileUrl)} target="_blank" rel="noreferrer">{f.title || 'Uploaded file'}</a>}
+                                                        value={fmt(f.createdAt)}
+                                                    />
+                                                ))
+                                            )}
+
+                                            {(report.consultations || []).length > 0 && (
+                                                <div style={{ marginTop: '1.25rem', border: '1px solid var(--line)', borderRadius: 'var(--r)' }}>
+                                                    <BarTrend
+                                                        title="Consultations, last 6 months"
+                                                        items={patientConsultationBars.length ? patientConsultationBars : [{ label: 'No data', value: 0 }]}
+                                                        color={CHART.ink}
+                                                    />
+                                                </div>
+                                            )}
+                                        </div>
+                                    </div>
+                                ) : (
+                                    <p style={{ fontSize: '0.9rem' }}>No history found.</p>
+                                )}
+                            </div>
+                        )}
+                    </section>
+                </>
             )}
 
             {isEndUserRole && (
                 <>
-                    <div className="card" style={{ padding: '1rem 1.1rem', marginBottom: '1rem' }}>
-                        <h3 style={{ fontSize: '0.98rem', marginBottom: '0.7rem' }}>Present Status</h3>
-                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(220px,1fr))', gap: '0.7rem' }}>
-                            <div style={{ background: '#f8fafc', border: '1px solid var(--border)', borderRadius: '10px', padding: '0.75rem' }}>
-                                <div style={{ fontSize: '0.75rem', color: 'var(--text-light)', marginBottom: '0.25rem' }}>Latest symptom severity</div>
-                                <div style={{ fontSize: '1.05rem', fontWeight: 700, textTransform: 'capitalize' }}>{loading ? '...' : presentSnapshot.latestSeverity}</div>
-                                <div style={{ fontSize: '0.75rem', color: 'var(--text-light)' }}>Updated: {loading ? '...' : fmt(presentSnapshot.latestSymptomAt)}</div>
-                            </div>
-                            <div style={{ background: '#f8fafc', border: '1px solid var(--border)', borderRadius: '10px', padding: '0.75rem' }}>
-                                <div style={{ fontSize: '0.75rem', color: 'var(--text-light)', marginBottom: '0.25rem' }}>Current treatment load</div>
-                                <div style={{ fontSize: '1.05rem', fontWeight: 700 }}>{loading ? '...' : `${presentSnapshot.activeMedications} active meds`}</div>
-                                <div style={{ fontSize: '0.75rem', color: 'var(--text-light)' }}>{loading ? '...' : `${presentSnapshot.remindersPending} reminders pending today`}</div>
-                            </div>
-                            <div style={{ background: '#f8fafc', border: '1px solid var(--border)', borderRadius: '10px', padding: '0.75rem' }}>
-                                <div style={{ fontSize: '0.75rem', color: 'var(--text-light)', marginBottom: '0.25rem' }}>Current queue status</div>
-                                <div style={{ fontSize: '1.05rem', fontWeight: 700 }}>{loading ? '...' : `${presentSnapshot.activeQueue} active bookings`}</div>
-                                <div style={{ fontSize: '0.75rem', color: 'var(--text-light)' }}>Track in Queue module</div>
-                            </div>
-                            <div style={{ background: '#f8fafc', border: '1px solid var(--border)', borderRadius: '10px', padding: '0.75rem' }}>
-                                <div style={{ fontSize: '0.75rem', color: 'var(--text-light)', marginBottom: '0.25rem' }}>Last consulted doctor</div>
-                                <div style={{ fontSize: '1.05rem', fontWeight: 700 }}>{loading ? '...' : presentSnapshot.lastConsultedDoctor}</div>
-                                <div style={{ fontSize: '0.75rem', color: 'var(--text-light)' }}>Consultation date: {loading ? '...' : fmt(presentSnapshot.lastConsultedAt)}</div>
-                            </div>
-                            <div style={{ background: '#f8fafc', border: '1px solid var(--border)', borderRadius: '10px', padding: '0.75rem' }}>
-                                <div style={{ fontSize: '0.75rem', color: 'var(--text-light)', marginBottom: '0.25rem' }}>Latest clinical record</div>
-                                <div style={{ fontSize: '1.05rem', fontWeight: 700 }}>{loading ? '...' : presentSnapshot.latestRecordTitle}</div>
-                                <div style={{ fontSize: '0.75rem', color: 'var(--text-light)' }}>Uploaded: {loading ? '...' : fmt(presentSnapshot.latestRecordAt)}</div>
-                            </div>
-                        </div>
-                    </div>
+                    <div className="dash-main-aside" style={{ marginBottom: '1.5rem' }}>
+                        <section className="card">
+                            <h2 className="panel-title" style={{ fontSize: '1.1rem' }}>Right now</h2>
+                            <Row
+                                label="Latest symptom check"
+                                value={<span style={{ textTransform: 'capitalize' }}>{dash(presentSnapshot.latestSeverity)}</span>}
+                                sub={loading ? '' : fmt(presentSnapshot.latestSymptomAt)}
+                            />
+                            <Row
+                                label="Medicines"
+                                value={dash(`${presentSnapshot.activeMedications} active`)}
+                                sub={loading ? '' : `${presentSnapshot.remindersPending} of ${analytics.remindersToday} doses still due today`}
+                            />
+                            <Row
+                                label="Taking doses on time"
+                                value={dash(`${analytics.adherenceRate}%`)}
+                                sub={loading ? '' : `Last 7 days, ${adherenceBand.toLowerCase()}`}
+                            />
+                            <Row
+                                label="OPD tokens"
+                                value={dash(`${presentSnapshot.activeQueue} waiting`)}
+                                sub={<Link to="/queue/my-appointments">See my tokens</Link>}
+                            />
+                            <Row
+                                label="Last doctor visit"
+                                value={dash(presentSnapshot.lastConsultedDoctor)}
+                                sub={loading ? '' : fmt(presentSnapshot.lastConsultedAt)}
+                            />
+                            <Row
+                                label="Latest record"
+                                value={dash(presentSnapshot.latestRecordTitle)}
+                                sub={loading ? '' : fmt(presentSnapshot.latestRecordAt)}
+                            />
+                        </section>
 
-                    <div className="card" style={{ padding: '1rem 1.1rem', marginBottom: '1rem' }}>
-                        <h3 style={{ fontSize: '0.98rem', marginBottom: '0.7rem' }}>History (Last 30 Days)</h3>
-                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(220px,1fr))', gap: '0.7rem', marginBottom: '0.75rem' }}>
-                            <div style={{ background: '#f8fafc', border: '1px solid var(--border)', borderRadius: '10px', padding: '0.75rem' }}>
-                                <div style={{ fontSize: '0.75rem', color: 'var(--text-light)' }}>Symptom analyses</div>
-                                <div style={{ fontSize: '1.2rem', fontWeight: 700 }}>{loading ? '...' : historySummary.symptoms30d}</div>
-                            </div>
-                            <div style={{ background: '#f8fafc', border: '1px solid var(--border)', borderRadius: '10px', padding: '0.75rem' }}>
-                                <div style={{ fontSize: '0.75rem', color: 'var(--text-light)' }}>Records uploaded</div>
-                                <div style={{ fontSize: '1.2rem', fontWeight: 700 }}>{loading ? '...' : historySummary.records30d}</div>
-                            </div>
-                            <div style={{ background: '#f8fafc', border: '1px solid var(--border)', borderRadius: '10px', padding: '0.75rem' }}>
-                                <div style={{ fontSize: '0.75rem', color: 'var(--text-light)' }}>Queue bookings</div>
-                                <div style={{ fontSize: '1.2rem', fontWeight: 700 }}>{loading ? '...' : historySummary.bookings30d}</div>
-                            </div>
-                        </div>
-
-                        <div style={{ marginTop: '0.4rem' }}>
-                            <div style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--text-light)', marginBottom: '0.45rem' }}>Recent Activity Timeline</div>
+                        <section className="card">
+                            <h2 className="panel-title" style={{ fontSize: '1.1rem' }}>Recent activity</h2>
                             {loading ? (
-                                <div style={{ fontSize: '0.85rem', color: 'var(--text-light)' }}>Loading timeline...</div>
+                                <p style={{ fontSize: '0.9rem' }}>Loading…</p>
                             ) : historySummary.recentActivity.length === 0 ? (
-                                <div style={{ fontSize: '0.85rem', color: 'var(--text-light)' }}>No recent activity found.</div>
+                                <p style={{ fontSize: '0.9rem' }}>Nothing in the last 30 days.</p>
                             ) : (
-                                <div style={{ display: 'grid', gap: '0.45rem' }}>
+                                <ol className="dash-timeline">
                                     {historySummary.recentActivity.map((a, idx) => (
-                                        <div key={`${a.type}-${idx}`} style={{ display: 'flex', justifyContent: 'space-between', gap: '0.75rem', fontSize: '0.84rem', borderBottom: '1px dashed var(--border)', paddingBottom: '0.4rem' }}>
-                                            <div>
-                                                <strong>{a.type}</strong> — <span style={{ textTransform: 'capitalize' }}>{a.label}</span>
-                                            </div>
-                                            <span style={{ color: 'var(--text-light)', whiteSpace: 'nowrap' }}>{fmt(a.when)}</span>
-                                        </div>
+                                        <li key={`${a.type}-${idx}`}>
+                                            <span className="dash-timeline-when">{fmt(a.when)}</span>
+                                            <span>
+                                                <strong>{a.type}</strong>
+                                                <span style={{ textTransform: 'capitalize', color: 'var(--ink-3)' }}>: {a.label}</span>
+                                            </span>
+                                        </li>
                                     ))}
-                                </div>
+                                </ol>
                             )}
-                        </div>
+                        </section>
                     </div>
 
-                    <div className="card" style={{ padding: '1rem 1.1rem', marginBottom: '1rem' }}>
-                        <h3 style={{ fontSize: '0.98rem', marginBottom: '0.7rem' }}>Visual Health Graphs</h3>
-                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(250px,1fr))', gap: '0.75rem' }}>
-                            <CircularStat
-                                label="Reminder completion today"
+                    <section className="card" style={{ padding: 0 }}>
+                        <div className="dash-split">
+                            <Meter
+                                label="Today's doses taken"
                                 value={loading ? 0 : graphData.reminderCompletion}
-                                subtitle={loading ? 'Loading...' : `${graphData.reminderCompletion}% complete`}
-                                color="#0ea5e9"
-                            />
-                            <CircularStat
-                                label="Pending reminder pressure"
-                                value={loading ? 0 : graphData.pendingRatio}
-                                subtitle={loading ? 'Loading...' : `${analytics.remindersPendingToday} pending`}
-                                color="#f59e0b"
+                                caption={loading ? 'Loading…' : `${analytics.remindersToday} scheduled today`}
+                                tone="pine"
                             />
                             <BarTrend
-                                title="Symptom trend (last 4 weeks)"
+                                title="Symptom checks per week"
                                 items={loading ? [{ label: 'W1', value: 0 }, { label: 'W2', value: 0 }, { label: 'W3', value: 0 }, { label: 'W4', value: 0 }] : graphData.symptomWeekly}
-                                color="#2563eb"
+                                color={CHART.ink}
                             />
                             <BarTrend
-                                title="History volume comparison"
-                                items={loading ? [{ label: 'Bookings (30d)', value: 0 }, { label: 'Records (30d)', value: 0 }, { label: 'Symptoms (30d)', value: 0 }] : graphData.queueBars}
-                                color="#16a34a"
+                                title="Last 30 days"
+                                items={loading ? [{ label: 'Bookings', value: 0 }, { label: 'Records', value: 0 }, { label: 'Symptoms', value: 0 }] : graphData.queueBars}
+                                color={CHART.pine}
                             />
                         </div>
-
-                        <div style={{ marginTop: '0.75rem' }}>
+                        <div style={{ borderTop: '1px solid var(--line)' }}>
                             <AnalyticsLineChart
-                                title="Engagement trend (last 14 days)"
-                                subtitle="Daily activity for last 14 days"
+                                title="Activity, last 14 days"
                                 labels={loading ? Array.from({ length: 14 }, (_, i) => `D${i + 1}`) : graphData.trendLabels14d}
                                 series={[
-                                    { key: 'symptoms', label: 'Symptoms', color: '#2563eb', data: loading ? Array(14).fill(0) : graphData.symptomDaily14d },
-                                    { key: 'bookings', label: 'Bookings', color: '#16a34a', data: loading ? Array(14).fill(0) : graphData.bookingDaily14d },
-                                    { key: 'records', label: 'Records', color: '#f59e0b', data: loading ? Array(14).fill(0) : graphData.recordDaily14d },
+                                    { key: 'symptoms', label: 'Symptom checks', color: CHART.ink, data: loading ? Array(14).fill(0) : graphData.symptomDaily14d },
+                                    { key: 'bookings', label: 'Tokens', color: CHART.pine, data: loading ? Array(14).fill(0) : graphData.bookingDaily14d },
+                                    { key: 'records', label: 'Records', color: CHART.amber, data: loading ? Array(14).fill(0) : graphData.recordDaily14d },
                                 ]}
                             />
                         </div>
-                    </div>
+                    </section>
                 </>
             )}
-
-            <div className="card" style={{ padding: '1rem 1.1rem' }}>
-                <h3 style={{ fontSize: '0.98rem', marginBottom: '0.35rem' }}>{isEndUserRole ? 'Personalized Report Notes' : 'Analytics Notes'}</h3>
-                <p style={{ fontSize: '0.86rem' }}>
-                    These numbers are calculated from live feature data. Use side navigation for operations and this dashboard for monitoring trends.
-                </p>
-            </div>
         </div>
     );
 }

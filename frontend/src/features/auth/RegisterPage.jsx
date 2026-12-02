@@ -1,111 +1,150 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import useAuthStore from './authStore';
-import { Activity } from 'lucide-react';
+import AuthAside from './AuthAside';
 import api from '../../shared/utils/api';
 
-// Removing Hospital from frontend UI, retaining Patient and Doctor
 const ROLES = [
-    { value: 'patient', label: 'Patient' },
-    { value: 'doctor', label: 'Doctor' }
+    { value: 'patient', label: 'I am a patient' },
+    { value: 'doctor', label: 'I am a doctor' },
+];
+
+const SPECIALIZATIONS = [
+    'General Physician', 'Cardiologist', 'Dermatologist', 'ENT Specialist', 'Gastroenterologist',
+    'Gynecologist', 'Neurologist', 'Orthopedic', 'Pediatrician', 'Psychiatrist', 'Pulmonologist', 'Urologist',
 ];
 
 export default function RegisterPage() {
     const [form, setForm] = useState({
         name: '', email: '', password: '', role: 'patient',
-        // Doctor-specific fields
-        specialization: '', qualification: '', experience: '', consultationFee: '', clinicAddress: '',
+        // Doctor-only fields. These were in state before but never rendered, so
+        // doctors signed up without a specialization and the symptom checker
+        // could never route patients to them.
+        phone: '', specialization: '', qualification: '', experience: '', consultationFee: '', clinicAddress: '',
     });
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
-    const { register } = useAuthStore();
     const navigate = useNavigate();
+    const isDoctor = form.role === 'doctor';
+
+    const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
 
     const handleSubmit = async (e) => {
         e.preventDefault();
         setError('');
+        if (isDoctor && !form.specialization) {
+            setError('Choose your specialization so patients can find you.');
+            return;
+        }
         setLoading(true);
         try {
             const { name, email, password, role, ...extra } = form;
-            // Strip empty optional doctor fields; keep non-empty ones
-            const extraData = Object.fromEntries(
-                Object.entries(extra).filter(([, v]) => v !== '')
-            );
+            const extraData = isDoctor
+                ? Object.fromEntries(
+                    Object.entries(extra)
+                        .filter(([, v]) => v !== '')
+                        .map(([k, v]) => [k, ['experience', 'consultationFee'].includes(k) ? Number(v) : v])
+                )
+                : {};
             const res = await api.post('/auth/register', { name, email, password, role, ...extraData });
             const { user, token } = res.data.data;
             useAuthStore.getState().setAuth(user, token);
             navigate('/');
         } catch (err) {
-            setError(err.response?.data?.message || 'Registration failed');
+            setError(err.response?.data?.message || 'Could not create the account. Please try again.');
         } finally {
             setLoading(false);
         }
     };
 
     return (
-        <div className="auth-page fade-in">
-            <div className="auth-shell" style={{ maxWidth: '450px' }}>
-                <div className="auth-brand">
-                    <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '0.45rem' }}>
-                        <Activity size={28} color="#005bd3" strokeWidth={2.3} />
-                    </div>
-                    <h1 style={{ fontSize: '1.5rem', marginBottom: '0.2rem' }}>Create account</h1>
-                    <p style={{ fontSize: '0.88rem', color: '#616161' }}>Patient and doctor onboarding</p>
-                </div>
+        <div className="auth-page">
+            <AuthAside title={isDoctor ? 'Run your OPD without the crowd at the door.' : 'Know your turn before you leave home.'}>
+                {isDoctor
+                    ? 'Open a session, let patients take tokens online, add walk-ins at the desk, and see each patient’s history before they sit down.'
+                    : 'Book an OPD token, watch the queue move from your phone, and keep every prescription and report in one place.'}
+            </AuthAside>
 
-                <div className="auth-card">
-                    <h2 style={{ marginBottom: '1rem', fontSize: '1.2rem' }}>Registration</h2>
+            <main className="auth-main">
+                <div className="auth-shell" style={{ maxWidth: isDoctor ? 480 : 400 }}>
+                    <h2>Create an account</h2>
+                    <p style={{ marginBottom: '1.25rem' }}>Takes about a minute.</p>
 
-                    {error && (
-                        <div style={{ background: '#fff1f4', color: '#a32043', padding: '0.7rem 0.85rem', borderRadius: '8px', marginBottom: '0.9rem', fontSize: '0.84rem', border: '1px solid #ffd3df' }}>
-                            {error}
-                        </div>
-                    )}
-
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2,1fr)', gap: '0.5rem', marginBottom: '1.25rem' }}>
-                        {ROLES.map(r => (
+                    <div className="segmented" role="group" aria-label="Account type" style={{ marginBottom: '1.25rem' }}>
+                        {ROLES.map((r) => (
                             <button
                                 key={r.value}
                                 type="button"
-                                onClick={() => setForm(f => ({ ...f, role: r.value }))}
-                                style={{
-                                    padding: '0.65rem 0.5rem', borderRadius: '8px', border: '1px solid',
-                                    borderColor: form.role === r.value ? '#005bd3' : '#d2d5d8',
-                                    background: form.role === r.value ? '#ebf4ff' : '#fff',
-                                    color: form.role === r.value ? '#0048a8' : '#616161',
-                                    fontSize: '0.875rem', fontWeight: 600, cursor: 'pointer', textAlign: 'center',
-                                    transition: 'all .15s',
-                                }}
+                                aria-pressed={form.role === r.value}
+                                onClick={() => setForm((f) => ({ ...f, role: r.value }))}
                             >
                                 {r.label}
                             </button>
                         ))}
                     </div>
 
-                    <form onSubmit={handleSubmit}>
-                        {[['Full Name', 'text', 'name', 'e.g. Ramesh Kumar'], ['Email', 'email', 'email', 'you@example.com'], ['Password', 'password', 'password', '••••••••']].map(([label, type, key, ph]) => (
-                            <div className="form-group" key={key}>
-                                <label>{label}</label>
-                                <input
-                                    className="input"
-                                    type={type}
-                                    placeholder={ph}
-                                    value={form[key]}
-                                    onChange={e => setForm(f => ({ ...f, [key]: e.target.value }))}
-                                />
-                            </div>
-                        ))}
+                    {error && <div className="alert alert-error" role="alert" style={{ marginBottom: '1rem' }}>{error}</div>}
 
-                        <button className="btn btn-primary" type="submit" disabled={loading} style={{ width: '100%', marginTop: '0.5rem', padding: '0.8rem' }}>
-                            {loading ? 'Creating account...' : 'Create Account'}
+                    <form onSubmit={handleSubmit}>
+                        <div className="form-group">
+                            <label htmlFor="reg-name">Full name</label>
+                            <input id="reg-name" className="input" autoComplete="name" placeholder={isDoctor ? 'Dr. Ramesh Kumar' : 'Ramesh Kumar'} value={form.name} onChange={set('name')} required />
+                        </div>
+                        <div className="form-group">
+                            <label htmlFor="reg-email">Email</label>
+                            <input id="reg-email" className="input" type="email" autoComplete="email" placeholder="name@example.com" value={form.email} onChange={set('email')} required />
+                        </div>
+                        <div className="form-group">
+                            <label htmlFor="reg-password">Password</label>
+                            <input id="reg-password" className="input" type="password" autoComplete="new-password" value={form.password} onChange={set('password')} required minLength={6} />
+                            <div className="form-hint">At least 6 characters.</div>
+                        </div>
+
+                        {isDoctor && (
+                            <fieldset style={{ border: 0, borderTop: '1px solid var(--line)', paddingTop: '1rem', marginTop: '0.25rem' }}>
+                                <legend style={{ fontFamily: 'var(--font-display)', fontWeight: 700, color: 'var(--ink)', padding: '0 0.5rem 0 0' }}>Practice details</legend>
+                                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0 0.75rem', marginTop: '0.5rem' }}>
+                                    <div className="form-group" style={{ gridColumn: '1 / -1' }}>
+                                        <label htmlFor="reg-spec">Specialization</label>
+                                        <select id="reg-spec" className="select" value={form.specialization} onChange={set('specialization')} required>
+                                            <option value="">Choose one</option>
+                                            {SPECIALIZATIONS.map((s) => <option key={s} value={s}>{s}</option>)}
+                                        </select>
+                                    </div>
+                                    <div className="form-group">
+                                        <label htmlFor="reg-qual">Qualification</label>
+                                        <input id="reg-qual" className="input" placeholder="MBBS, MD" value={form.qualification} onChange={set('qualification')} />
+                                    </div>
+                                    <div className="form-group">
+                                        <label htmlFor="reg-exp">Experience (years)</label>
+                                        <input id="reg-exp" className="input num" type="number" min="0" max="70" value={form.experience} onChange={set('experience')} />
+                                    </div>
+                                    <div className="form-group">
+                                        <label htmlFor="reg-fee">Consultation fee (₹)</label>
+                                        <input id="reg-fee" className="input num" type="number" min="0" placeholder="400" value={form.consultationFee} onChange={set('consultationFee')} />
+                                    </div>
+                                    <div className="form-group">
+                                        <label htmlFor="reg-phone">Clinic phone</label>
+                                        <input id="reg-phone" className="input num" type="tel" inputMode="numeric" placeholder="98XXXXXXXX" value={form.phone} onChange={set('phone')} />
+                                    </div>
+                                    <div className="form-group" style={{ gridColumn: '1 / -1' }}>
+                                        <label htmlFor="reg-addr">Clinic address</label>
+                                        <input id="reg-addr" className="input" placeholder="12 MI Road, Jaipur" value={form.clinicAddress} onChange={set('clinicAddress')} />
+                                    </div>
+                                </div>
+                            </fieldset>
+                        )}
+
+                        <button className="btn btn-primary btn-block" type="submit" disabled={loading} style={{ marginTop: '0.5rem', minHeight: 46 }}>
+                            {loading ? 'Creating account…' : isDoctor ? 'Create doctor account' : 'Create account'}
                         </button>
                     </form>
 
-                    <p style={{ textAlign: 'center', marginTop: '1rem', color: '#616161', fontSize: '0.85rem' }}>
-                        Already registered? <Link to="/login" style={{ color: '#005bd3', fontWeight: 700, textDecoration: 'none' }}>Sign in</Link>
+                    <p className="auth-switch">
+                        Already have an account? <Link to="/login" style={{ fontWeight: 600 }}>Sign in</Link>
                     </p>
                 </div>
-            </div>
+            </main>
         </div>
     );
 }
