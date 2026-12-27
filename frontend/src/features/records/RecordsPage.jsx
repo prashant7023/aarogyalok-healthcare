@@ -92,7 +92,7 @@ export default function RecordsPage() {
     };
 
     const getIcon = (type) => {
-        if (type === 'pdf') return <FileText size={24} color="#c43256" />;
+        if (type === 'pdf') return <FileText size={24} color="var(--danger)" />;
         if (['jpg', 'png', 'jpeg'].includes(type)) return <ImageIcon size={24} color="var(--primary)" />;
         return <File size={24} color="var(--text-mid)" />;
     };
@@ -106,7 +106,7 @@ export default function RecordsPage() {
 
     const downloadSummaryPdf = (rec) => {
         const doc = new jsPDF();
-        const title = rec?.title || 'Medical Record';
+        const title = rec?.title || 'Medical record';
         const summary = rec?.ocrSummary || 'No summary available.';
         const medicines = getMedicineRows(rec);
 
@@ -130,7 +130,7 @@ export default function RecordsPage() {
         y += summaryLines.length * 5 + 6;
 
         doc.setFontSize(12);
-        doc.text('Medicine Key Map', 14, y);
+        doc.text('Medicines', 14, y);
         y += 6;
         doc.setFontSize(10);
 
@@ -156,12 +156,12 @@ export default function RecordsPage() {
         <div className="fade-in records-page">
             <div className="page-header" style={{ alignItems: 'center' }}>
                 <div>
-                    <h1>{isDoctor ? 'Clinical Records' : 'Health Records'}</h1>
-                    <p>{isDoctor ? 'View all patient records and add new ones by searching a patient.' : 'Your digitized health history, lab reports, and prescriptions.'}</p>
+                    <h1>{isDoctor ? 'Patient records' : 'Health records'}</h1>
+                    <p>{isDoctor ? 'Records of patients you have seen. Search by email to add one.' : 'Lab reports, prescriptions and scans, kept in one place.'}</p>
                 </div>
                 {!isDoctor && (
                     <button className="btn btn-primary" onClick={() => setShowForm(v => !v)}>
-                        {showForm ? <><X size={18} /> Cancel</> : <><UploadCloud size={18} /> Upload Record</>}
+                        {showForm ? <><X size={18} /> Cancel</> : <><UploadCloud size={18} /> Upload record</>}
                     </button>
                 )}
             </div>
@@ -182,16 +182,16 @@ export default function RecordsPage() {
                             style={{ flex: 1, minWidth: '220px' }}
                         />
                         <button className="btn btn-primary" type="submit" disabled={searchLoading || !searchEmail} style={{ whiteSpace: 'nowrap' }}>
-                            <Search size={16} /> {searchLoading ? 'Searching…' : 'Find Patient'}
+                            <Search size={16} /> {searchLoading ? 'Searching…' : 'Find patient'}
                         </button>
                     </form>
                     {searchError && <p style={{ color: 'var(--danger)', fontSize: '0.85rem', marginTop: '0.5rem' }}>{searchError}</p>}
 
                     {/* Upload form appears after patient found */}
                     {showForm && foundPatient && (
-                        <form onSubmit={handleUpload} style={{ marginTop: '1.25rem', borderTop: '1px solid #c7dcf6', paddingTop: '1.25rem' }}>
+                        <form onSubmit={handleUpload} style={{ marginTop: '1.25rem', borderTop: '1px solid var(--accent-100)', paddingTop: '1.25rem' }}>
                             {/* Patient chip */}
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '1rem', background: 'var(--primary-soft)', borderRadius: '8px', padding: '0.5rem 0.75rem', width: 'fit-content' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '1rem', background: 'var(--primary-soft)', borderRadius: 'var(--r)', padding: '0.5rem 0.75rem', width: 'fit-content' }}>
                                 <User size={15} color="var(--primary)" />
                                 <span style={{ fontWeight: 700, color: 'var(--primary-dark)', fontSize: '0.9rem' }}>{foundPatient.name}</span>
                                 <span style={{ color: 'var(--text-mid)', fontSize: '0.82rem' }}>{foundPatient.email}</span>
@@ -211,18 +211,18 @@ export default function RecordsPage() {
 
                             <div
                                 onClick={() => fileRef.current.click()}
-                                style={{ border: '2px dashed #c7dcf6', borderRadius: '10px', padding: '1.5rem', textAlign: 'center', cursor: 'pointer', background: '#fff', marginBottom: '1rem' }}
+                                style={{ border: '2px dashed var(--accent-100)', borderRadius: 'var(--r)', padding: '1.5rem', textAlign: 'center', cursor: 'pointer', background: '#fff', marginBottom: '1rem' }}
                             >
                                 <UploadCloud size={24} color="var(--primary)" style={{ marginBottom: '0.5rem' }} />
-                                <div style={{ fontSize: '0.95rem', fontWeight: 600, color: 'var(--primary-dark)' }}>{file ? file.name : 'Click to attach PDF or Image (optional)'}</div>
+                                <div style={{ fontSize: '0.95rem', fontWeight: 600, color: 'var(--primary-dark)' }}>{file ? file.name : 'Attach a PDF or photo (optional)'}</div>
                                 <input ref={fileRef} type="file" accept=".pdf,.jpg,.jpeg,.png" style={{ display: 'none' }} onChange={e => setFile(e.target.files[0])} />
                             </div>
-                            <p style={{ fontSize: '0.82rem', color: '#64748b', marginBottom: '1rem' }}>
-                                OCR and summary extraction runs automatically on submit (PDF/image).
+                            <p style={{ fontSize: '0.82rem', color: 'var(--ink-3)', marginBottom: '1rem' }}>
+                                We read the text from your file and pull out a summary and the medicines.
                             </p>
 
                             <button className="btn btn-primary" type="submit" disabled={saving}>
-                                <UploadCloud size={16} /> {saving ? 'Processing & Uploading…' : 'Add Record'}
+                                <UploadCloud size={16} /> {saving ? 'Uploading…' : 'Add record'}
                             </button>
                         </form>
                     )}
@@ -232,11 +232,11 @@ export default function RecordsPage() {
             {/* ── PATIENT: self-upload form ── */}
             {!isDoctor && showForm && (
                 <div className="card fade-in records-highlight-card">
-                    <h3 style={{ marginBottom: '1.5rem', fontSize: '1.1rem', color: 'var(--primary-dark)' }}>Upload New Document</h3>
+                    <h3 style={{ marginBottom: '1.5rem', fontSize: '1.1rem', color: 'var(--primary-dark)' }}>Upload a document</h3>
                     <form onSubmit={handleUpload}>
                         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(300px,1fr))', gap: '1.5rem', marginBottom: '1.5rem' }}>
                             <div className="form-group" style={{ marginBottom: 0 }}>
-                                <label style={{ color: 'var(--primary-dark)' }}>Document Title</label>
+                                <label style={{ color: 'var(--primary-dark)' }}>Document title</label>
                                 <input className="input" required placeholder="e.g. Complete Blood Count" value={form.title} onChange={e => setForm(f => ({ ...f, title: e.target.value }))} />
                             </div>
                             <div className="form-group" style={{ marginBottom: 0 }}>
@@ -246,24 +246,24 @@ export default function RecordsPage() {
                         </div>
                         <div
                             onClick={() => fileRef.current.click()}
-                            style={{ border: '2px dashed #c7dcf6', borderRadius: '12px', padding: '3rem', textAlign: 'center', cursor: 'pointer', background: '#fff', marginBottom: '1.5rem' }}
+                            style={{ border: '2px dashed var(--accent-100)', borderRadius: 'var(--r)', padding: '3rem', textAlign: 'center', cursor: 'pointer', background: '#fff', marginBottom: '1.5rem' }}
                         >
                             <UploadCloud size={32} color="var(--primary)" style={{ marginBottom: '1rem' }} />
-                            <div style={{ fontSize: '1.1rem', fontWeight: 600, color: 'var(--primary-dark)', marginBottom: '0.25rem' }}>{file ? file.name : 'Click to select PDF or Image file'}</div>
+                            <div style={{ fontSize: '1.1rem', fontWeight: 600, color: 'var(--primary-dark)', marginBottom: '0.25rem' }}>{file ? file.name : 'Choose a PDF or photo'}</div>
                             <div style={{ fontSize: '0.85rem', color: 'var(--text-mid)' }}>Max file size: 10MB</div>
                             <input ref={fileRef} type="file" accept=".pdf,.jpg,.jpeg,.png" style={{ display: 'none' }} onChange={e => setFile(e.target.files[0])} />
                         </div>
-                        <p style={{ fontSize: '0.82rem', color: '#64748b', marginBottom: '1rem' }}>
-                            OCR and summary extraction runs automatically on submit (PDF/image).
+                        <p style={{ fontSize: '0.82rem', color: 'var(--ink-3)', marginBottom: '1rem' }}>
+                            We read the text from your file and pull out a summary and the medicines.
                         </p>
                         <button className="btn btn-primary" type="submit" disabled={saving} style={{ padding: '0.85rem 2rem', fontSize: '1rem' }}>
-                            {saving ? 'Processing & Uploading...' : 'Submit Document'}
+                            {saving ? 'Uploading…' : 'Upload document'}
                         </button>
                     </form>
                 </div>
             )}
 
-            {loading && <div style={{ textAlign: 'center', padding: '4rem 1rem', color: 'var(--text-mid)' }}>Loading records...</div>}
+            {loading && <div style={{ textAlign: 'center', padding: '4rem 1rem', color: 'var(--text-mid)' }}>Loading records…</div>}
 
             {!loading && (
                 <div className="records-grid">
@@ -273,44 +273,44 @@ export default function RecordsPage() {
                         return (
                             <div key={rec._id} className="card" style={{ display: 'flex', flexDirection: 'column' }}>
                                 {isDoctor && patientName && (
-                                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '0.75rem', background: 'var(--primary-soft)', borderRadius: '8px', padding: '0.4rem 0.75rem', width: 'fit-content' }}>
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '0.75rem', background: 'var(--primary-soft)', borderRadius: 'var(--r)', padding: '0.4rem 0.75rem', width: 'fit-content' }}>
                                         <User size={13} color="var(--primary)" />
                                         <span style={{ fontSize: '0.78rem', fontWeight: 600, color: 'var(--primary-dark)' }}>{patientName}</span>
                                     </div>
                                 )}
                                 <div style={{ display: 'flex', gap: '1rem', alignItems: 'flex-start', marginBottom: '1rem' }}>
-                                    <div style={{ background: 'var(--surface-subtle)', width: '48px', height: '48px', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                                    <div style={{ background: 'var(--surface-subtle)', width: '48px', height: '48px', borderRadius: 'var(--r)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                                         {getIcon(rec.fileType)}
                                     </div>
                                     <div>
                                         <h3 style={{ fontSize: '1.1rem', marginBottom: '0.2rem', color: 'var(--text-dark)' }}>{rec.title}</h3>
-                                        <span style={{ fontSize: '0.8rem', color: 'var(--text-mid)', background: 'var(--surface-subtle)', padding: '0.1rem 0.5rem', borderRadius: '4px' }}>
+                                        <span style={{ fontSize: '0.8rem', color: 'var(--text-mid)', background: 'var(--surface-subtle)', padding: '0.1rem 0.5rem', borderRadius: 'var(--r-sm)' }}>
                                             {new Date(rec.createdAt).toLocaleDateString('en-IN', { year: 'numeric', month: 'short', day: 'numeric' })}
                                         </span>
                                     </div>
                                 </div>
                                 <p style={{ fontSize: '0.9rem', color: 'var(--text-mid)', lineHeight: 1.5, flex: 1, marginBottom: '1.5rem' }}>
-                                    {rec.description || 'No description provided.'}
+                                    {String(rec.description || '').replace(/\s*\[BOOKING:[a-f0-9]+\]/gi, '').trim() || 'No description.'}
                                 </p>
                                 {(rec.ocrSummary || medicines.length > 0) && (
-                                    <div style={{ background: '#f8fafc', padding: '0.75rem', borderRadius: '8px', marginBottom: '1rem', border: '1px solid #e2e8f0' }}>
+                                    <div style={{ background: 'var(--sunk)', padding: '0.75rem', borderRadius: 'var(--r)', marginBottom: '1rem', border: '1px solid var(--line)' }}>
                                         {rec.ocrSummary && (
                                             <>
-                                                <div style={{ fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', color: '#64748b', marginBottom: '0.4rem', letterSpacing: '.05em' }}>
-                                                    Extracted Summary
+                                                <div style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--ink-3)', marginBottom: '0.4rem' }}>
+                                                    Summary
                                                 </div>
-                                                <p style={{ fontSize: '0.85rem', color: '#0f172a', marginBottom: medicines.length ? '0.75rem' : 0 }}>
+                                                <p style={{ fontSize: '0.85rem', color: 'var(--ink)', marginBottom: medicines.length ? '0.75rem' : 0 }}>
                                                     {rec.ocrSummary}
                                                 </p>
                                             </>
                                         )}
                                         {medicines.length > 0 && (
                                             <>
-                                                <div style={{ fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', color: '#64748b', marginBottom: '0.35rem', letterSpacing: '.05em' }}>
-                                                    Medicine Key Map
+                                                <div style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--ink-3)', marginBottom: '0.35rem' }}>
+                                                    Medicines
                                                 </div>
                                                 {medicines.slice(0, 4).map((m, idx) => (
-                                                    <div key={idx} style={{ fontSize: '0.82rem', color: '#0f172a', marginBottom: '0.2rem' }}>
+                                                    <div key={idx} style={{ fontSize: '0.82rem', color: 'var(--ink)', marginBottom: '0.2rem' }}>
                                                         • <strong>{m.name || '-'}</strong>
                                                         {m.dosage ? ` | ${m.dosage}` : ''}
                                                         {m.frequency ? ` | ${m.frequency}` : ''}
@@ -322,8 +322,8 @@ export default function RecordsPage() {
                                     </div>
                                 )}
                                 {rec.diagnosisHistory?.length > 0 && (
-                                    <div style={{ background: 'var(--surface-subtle)', padding: '0.75rem', borderRadius: '8px', marginBottom: '1.5rem', border: '1px solid var(--border)' }}>
-                                        <div style={{ fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', color: 'var(--text-mid)', marginBottom: '0.5rem', letterSpacing: '.05em' }}>Diagnoses attached</div>
+                                    <div style={{ background: 'var(--surface-subtle)', padding: '0.75rem', borderRadius: 'var(--r)', marginBottom: '1.5rem', border: '1px solid var(--border)' }}>
+                                        <div style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-mid)', marginBottom: '0.5rem' }}>Diagnoses attached</div>
                                         {rec.diagnosisHistory.map((d, i) => (
                                             <div key={i} style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.85rem', color: 'var(--text-dark)' }}>
                                                 <Activity size={14} color="var(--primary)" /> {d.diagnosis} <span style={{ color: 'var(--text-light)' }}>({d.doctor})</span>
@@ -342,12 +342,11 @@ export default function RecordsPage() {
                                             type="button"
                                             className="btn btn-secondary"
                                             onClick={() => downloadSummaryPdf(rec)}
-                                            style={{ background: '#eef2ff', color: '#3730a3' }}
                                         >
-                                            <FileText size={16} /> PDF
+                                            <FileText size={16} /> Summary PDF
                                         </button>
                                     )}
-                                    <button className="btn btn-ghost" onClick={() => handleDelete(rec._id)} style={{ color: '#ef4444' }}>
+                                    <button className="btn btn-ghost" onClick={() => handleDelete(rec._id)} style={{ color: 'var(--danger)' }}>
                                         <Trash2 size={16} />
                                     </button>
                                 </div>

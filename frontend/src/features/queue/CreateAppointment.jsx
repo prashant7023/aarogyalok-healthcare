@@ -114,7 +114,7 @@ export default function CreateAppointment() {
                     gap: '6px',
                     background: 'none',
                     border: 'none',
-                    color: '#3b82f6',
+                    color: 'var(--accent)',
                     fontWeight: 600,
                     fontSize: '0.9rem',
                     cursor: 'pointer',
@@ -131,27 +131,27 @@ export default function CreateAppointment() {
                 <h1 style={{ 
                     fontSize: '1.75rem', 
                     fontWeight: 700, 
-                    color: '#1e293b',
+                    color: 'var(--ink)',
                     marginBottom: '0.5rem',
                     display: 'flex',
                     alignItems: 'center',
                     gap: '10px'
                 }}>
-                    <Plus size={28} color="#3b82f6" />
+                    <Plus size={28} color="var(--accent)" />
                     Create New Appointment
                 </h1>
-                <p style={{ color: '#64748b', fontSize: '0.95rem' }}>
+                <p style={{ color: 'var(--ink-3)', fontSize: '0.95rem' }}>
                     Set up your token queue schedule for a selected date
                 </p>
             </div>
 
             {error && (
                 <div style={{ 
-                    background: '#fee2e2', 
-                    border: '1px solid #fecaca', 
+                    background: 'var(--danger-soft)', 
+                    border: '1px solid var(--danger-line)', 
                     padding: '0.75rem 1rem', 
-                    borderRadius: '8px',
-                    color: '#dc2626',
+                    borderRadius: 'var(--r)',
+                    color: 'var(--danger)',
                     marginBottom: '1.5rem',
                     fontSize: '0.9rem'
                 }}>
@@ -164,13 +164,13 @@ export default function CreateAppointment() {
                 <form onSubmit={handleSubmit}>
                     {/* Basic Information */}
                     <div style={{ marginBottom: '1.5rem' }}>
-                        <h3 style={{ fontSize: '1.1rem', fontWeight: 600, marginBottom: '1rem', color: '#334155', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                            <Calendar size={18} color="#3b82f6" />
+                        <h3 style={{ fontSize: '1.1rem', fontWeight: 600, marginBottom: '1rem', color: 'var(--ink-2)', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                            <Calendar size={18} color="var(--accent)" />
                             Basic Information
                         </h3>
                         
                         <div className="form-group" style={{ marginBottom: '1rem' }}>
-                            <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 600, fontSize: '0.9rem', color: '#334155' }}>
+                            <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 600, fontSize: '0.9rem', color: 'var(--ink-2)' }}>
                                 Appointment Title *
                             </label>
                             <input
@@ -186,7 +186,7 @@ export default function CreateAppointment() {
 
                         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginBottom: '1rem' }}>
                             <div className="form-group">
-                                <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 600, fontSize: '0.9rem', color: '#334155' }}>
+                                <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 600, fontSize: '0.9rem', color: 'var(--ink-2)' }}>
                                     Specialization *
                                 </label>
                                 <select
@@ -196,7 +196,7 @@ export default function CreateAppointment() {
                                     required
                                     style={{ width: '100%', padding: '0.75rem', fontSize: '0.95rem' }}
                                 >
-                                    <option value="">Select Specialization</option>
+                                    <option value="">Choose specialization</option>
                                     <option value="Cardiology">Cardiology</option>
                                     <option value="Dermatology">Dermatology</option>
                                     <option value="Pediatrics">Pediatrics</option>
@@ -211,7 +211,7 @@ export default function CreateAppointment() {
                             </div>
 
                             <div className="form-group">
-                                <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 600, fontSize: '0.9rem', color: '#334155' }}>
+                                <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 600, fontSize: '0.9rem', color: 'var(--ink-2)' }}>
                                     Price (₹) *
                                 </label>
                                 <input
@@ -228,7 +228,7 @@ export default function CreateAppointment() {
                         </div>
 
                         <div className="form-group" style={{ marginBottom: '1rem' }}>
-                            <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 600, fontSize: '0.9rem', color: '#334155' }}>
+                            <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 600, fontSize: '0.9rem', color: 'var(--ink-2)' }}>
                                 Appointment Date *
                             </label>
                             <input
@@ -243,7 +243,7 @@ export default function CreateAppointment() {
                         </div>
 
                         <div className="form-group">
-                            <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 600, fontSize: '0.9rem', color: '#334155' }}>
+                            <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 600, fontSize: '0.9rem', color: 'var(--ink-2)' }}>
                                 <MapPin size={14} style={{ display: 'inline', marginBottom: '-2px' }} /> Clinic Address *
                             </label>
                             <textarea
@@ -261,47 +261,45 @@ export default function CreateAppointment() {
                                     type="button"
                                     onClick={handleUseCurrentLocation}
                                     style={{
-                                        border: '1px solid #dbeafe',
-                                        background: '#ebf4ff',
-                                        color: '#005bd3',
-                                        borderRadius: '8px',
+                                        border: '1px solid var(--accent-50)',
+                                        background: 'var(--accent-50)',
+                                        color: 'var(--accent)',
+                                        borderRadius: 'var(--r)',
                                         padding: '0.45rem 0.7rem',
                                         fontWeight: 700,
                                         cursor: 'pointer',
                                         fontSize: '0.78rem',
                                         display: 'inline-flex',
                                         alignItems: 'center',
-                                        gap: '5px',
-                                    }}
+                                        gap: '5px' }}
                                 >
-                                    <Navigation size={13} /> {locatingCurrent ? 'Locating...' : 'Use Current Location'}
+                                    <Navigation size={13} /> {locatingCurrent ? 'Locating…' : 'Use my location'}
                                 </button>
                                 <button
                                     type="button"
                                     onClick={() => setLocationPickerOpen(true)}
                                     style={{
-                                        border: '1px solid #e1e3e5',
+                                        border: '1px solid var(--line)',
                                         background: '#fff',
-                                        color: '#303030',
-                                        borderRadius: '8px',
+                                        color: 'var(--ink-2)',
+                                        borderRadius: 'var(--r)',
                                         padding: '0.45rem 0.7rem',
                                         fontWeight: 700,
                                         cursor: 'pointer',
                                         fontSize: '0.78rem',
                                         display: 'inline-flex',
                                         alignItems: 'center',
-                                        gap: '5px',
-                                    }}
+                                        gap: '5px' }}
                                 >
                                     <MapPin size={13} /> Choose Location on Map
                                 </button>
                             </div>
 
                             {selectedLocation && (
-                                <div style={{ marginTop: '0.6rem', background: '#f8fafc', border: '1px solid #e1e3e5', borderRadius: '8px', padding: '0.55rem 0.7rem', fontSize: '0.76rem', color: '#334155' }}>
-                                    <div style={{ fontWeight: 700, color: '#005bd3', marginBottom: '0.15rem' }}>Selected map location</div>
+                                <div style={{ marginTop: '0.6rem', background: 'var(--sunk)', border: '1px solid var(--line)', borderRadius: 'var(--r)', padding: '0.55rem 0.7rem', fontSize: '0.76rem', color: 'var(--ink-2)' }}>
+                                    <div style={{ fontWeight: 700, color: 'var(--accent)', marginBottom: '0.15rem' }}>Selected map location</div>
                                     <div>{selectedLocation.address}</div>
-                                    <div style={{ color: '#64748b' }}>
+                                    <div style={{ color: 'var(--ink-3)' }}>
                                         Lat: {selectedLocation.latitude.toFixed(5)} | Lng: {selectedLocation.longitude.toFixed(5)}
                                     </div>
                                 </div>
@@ -310,15 +308,15 @@ export default function CreateAppointment() {
                     </div>
 
                     {/* Queue Configuration */}
-                    <div style={{ marginBottom: '1.5rem', paddingTop: '1.5rem', borderTop: '1px solid #e2e8f0' }}>
-                        <h3 style={{ fontSize: '1.1rem', fontWeight: 600, marginBottom: '1rem', color: '#334155', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                            <Clock size={18} color="#3b82f6" />
+                    <div style={{ marginBottom: '1.5rem', paddingTop: '1.5rem', borderTop: '1px solid var(--line)' }}>
+                        <h3 style={{ fontSize: '1.1rem', fontWeight: 600, marginBottom: '1rem', color: 'var(--ink-2)', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                            <Clock size={18} color="var(--accent)" />
                             Queue Configuration
                         </h3>
                         
                         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
                             <div className="form-group">
-                                <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 600, fontSize: '0.9rem', color: '#334155' }}>
+                                <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 600, fontSize: '0.9rem', color: 'var(--ink-2)' }}>
                                     Schedule Start Time *
                                 </label>
                                 <input
@@ -332,7 +330,7 @@ export default function CreateAppointment() {
                             </div>
 
                             <div className="form-group">
-                                <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 600, fontSize: '0.9rem', color: '#334155' }}>
+                                <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 600, fontSize: '0.9rem', color: 'var(--ink-2)' }}>
                                     Consultation Time Per Patient *
                                 </label>
                                 <select
@@ -355,7 +353,7 @@ export default function CreateAppointment() {
                     </div>
 
                     {/* Action Buttons */}
-                    <div style={{ display: 'flex', gap: '1rem', marginTop: '2rem', paddingTop: '1.5rem', borderTop: '1px solid #e2e8f0' }}>
+                    <div style={{ display: 'flex', gap: '1rem', marginTop: '2rem', paddingTop: '1.5rem', borderTop: '1px solid var(--line)' }}>
                         <button 
                             type="button"
                             className="btn btn-secondary"
@@ -370,7 +368,7 @@ export default function CreateAppointment() {
                             disabled={loading}
                             style={{ flex: 1, padding: '0.85rem', fontSize: '0.95rem' }}
                         >
-                            {loading ? 'Creating...' : 'Create Appointment'}
+                            {loading ? 'Creating…' : 'Open session'}
                         </button>
                     </div>
                 </form>

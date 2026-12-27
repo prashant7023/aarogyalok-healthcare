@@ -27,7 +27,7 @@ export default function MapboxLocationPicker({
         if (!mapInstanceRef.current) return;
 
         if (!markerRef.current) {
-            markerRef.current = new mapboxgl.Marker({ color: '#005bd3' })
+            markerRef.current = new mapboxgl.Marker({ color: 'var(--accent)' })
                 .setLngLat([lng, lat])
                 .addTo(mapInstanceRef.current);
             return;
@@ -162,46 +162,42 @@ export default function MapboxLocationPicker({
         <div style={{
             position: 'fixed',
             inset: 0,
-            background: 'rgba(15, 23, 42, 0.55)',
+            background: 'rgba(21,26,22, 0.55)',
             zIndex: 999,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            padding: '1rem',
-        }}>
+            padding: '1rem' }}>
             <div style={{
                 width: 'min(920px, 100%)',
                 maxHeight: '92vh',
                 overflow: 'auto',
                 background: '#fff',
-                borderRadius: '12px',
-                border: '1px solid #e1e3e5',
-                boxShadow: '0 20px 40px rgba(15, 23, 42, 0.25)',
-            }}>
+                borderRadius: 'var(--r)',
+                border: '1px solid var(--line)',
+                boxShadow: 'var(--overlay-shadow)' }}>
                 <div style={{
                     padding: '0.9rem 1rem',
-                    borderBottom: '1px solid #e1e3e5',
+                    borderBottom: '1px solid var(--line)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'space-between',
-                    gap: '0.75rem',
-                }}>
-                    <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: 700, color: '#303030' }}>{title}</h3>
+                    gap: '0.75rem' }}>
+                    <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: 700, color: 'var(--ink-2)' }}>{title}</h3>
                     <button
                         onClick={onClose}
                         style={{
-                            border: '1px solid #e1e3e5',
+                            border: '1px solid var(--line)',
                             background: '#fff',
-                            borderRadius: '8px',
+                            borderRadius: 'var(--r)',
                             width: 32,
                             height: 32,
                             cursor: 'pointer',
                             display: 'inline-flex',
                             alignItems: 'center',
-                            justifyContent: 'center',
-                        }}
+                            justifyContent: 'center' }}
                     >
-                        <X size={16} color="#6b7280" />
+                        <X size={16} color="var(--ink-3)" />
                     </button>
                 </div>
 
@@ -221,47 +217,45 @@ export default function MapboxLocationPicker({
                                 }}
                                 style={{ width: '100%', paddingRight: 34 }}
                             />
-                            <Search size={14} color="#9ca3af" style={{ position: 'absolute', right: 10, top: '50%', transform: 'translateY(-50%)' }} />
+                            <Search size={14} color="var(--ink-4)" style={{ position: 'absolute', right: 10, top: '50%', transform: 'translateY(-50%)' }} />
                         </div>
                         <button
                             type="button"
                             onClick={handleSearch}
                             style={{
                                 border: 'none',
-                                background: '#005bd3',
+                                background: 'var(--accent)',
                                 color: '#fff',
-                                borderRadius: '8px',
+                                borderRadius: 'var(--r)',
                                 padding: '0.55rem 0.85rem',
                                 fontWeight: 600,
                                 cursor: 'pointer',
-                                fontSize: '0.8rem',
-                            }}
+                                fontSize: '0.8rem' }}
                         >
-                            {searching ? 'Searching...' : 'Search'}
+                            {searching ? 'Searching…' : 'Search'}
                         </button>
                         <button
                             type="button"
                             onClick={useCurrentLocation}
                             style={{
-                                border: '1px solid #dbeafe',
-                                background: '#ebf4ff',
-                                color: '#005bd3',
-                                borderRadius: '8px',
+                                border: '1px solid var(--accent-50)',
+                                background: 'var(--accent-50)',
+                                color: 'var(--accent)',
+                                borderRadius: 'var(--r)',
                                 padding: '0.55rem 0.85rem',
                                 fontWeight: 700,
                                 cursor: 'pointer',
                                 fontSize: '0.8rem',
                                 display: 'inline-flex',
                                 alignItems: 'center',
-                                gap: '5px',
-                            }}
+                                gap: '5px' }}
                         >
-                            <Navigation size={13} /> {gettingCurrent ? 'Locating...' : 'Use Current Location'}
+                            <Navigation size={13} /> {gettingCurrent ? 'Locating…' : 'Use my location'}
                         </button>
                     </div>
 
                     {results.length > 0 && (
-                        <div style={{ border: '1px solid #e1e3e5', borderRadius: '8px', maxHeight: 180, overflowY: 'auto' }}>
+                        <div style={{ border: '1px solid var(--line)', borderRadius: 'var(--r)', maxHeight: 180, overflowY: 'auto' }}>
                             {results.map((place) => (
                                 <button
                                     key={place.id}
@@ -271,13 +265,12 @@ export default function MapboxLocationPicker({
                                         width: '100%',
                                         textAlign: 'left',
                                         border: 'none',
-                                        borderBottom: '1px solid #f1f2f3',
+                                        borderBottom: '1px solid var(--sunk)',
                                         padding: '0.55rem 0.7rem',
                                         background: '#fff',
                                         cursor: 'pointer',
                                         fontSize: '0.8rem',
-                                        color: '#303030',
-                                    }}
+                                        color: 'var(--ink-2)' }}
                                 >
                                     {place.place_name}
                                 </button>
@@ -285,7 +278,7 @@ export default function MapboxLocationPicker({
                         </div>
                     )}
 
-                    <div ref={mapRef} style={{ height: 390, borderRadius: '10px', overflow: 'hidden', border: '1px solid #e1e3e5' }} />
+                    <div ref={mapRef} style={{ height: 390, borderRadius: 'var(--r)', overflow: 'hidden', border: '1px solid var(--line)' }} />
 
                     <div style={{
                         display: 'flex',
@@ -294,12 +287,11 @@ export default function MapboxLocationPicker({
                         alignItems: 'center',
                         flexWrap: 'wrap',
                         padding: '0.75rem',
-                        border: '1px solid #e1e3e5',
-                        borderRadius: '8px',
-                        background: '#f8fafc',
-                    }}>
-                        <div style={{ fontSize: '0.8rem', color: '#334155', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                            <MapPin size={14} color="#005bd3" />
+                        border: '1px solid var(--line)',
+                        borderRadius: 'var(--r)',
+                        background: 'var(--sunk)' }}>
+                        <div style={{ fontSize: '0.8rem', color: 'var(--ink-2)', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                            <MapPin size={14} color="var(--accent)" />
                             {selected
                                 ? `${selected.address} (${selected.latitude.toFixed(5)}, ${selected.longitude.toFixed(5)})`
                                 : 'Click on map, search location, or use current location'}
@@ -310,15 +302,14 @@ export default function MapboxLocationPicker({
                                 type="button"
                                 onClick={onClose}
                                 style={{
-                                    border: '1px solid #e1e3e5',
+                                    border: '1px solid var(--line)',
                                     background: '#fff',
-                                    color: '#475569',
-                                    borderRadius: '8px',
+                                    color: 'var(--ink-3)',
+                                    borderRadius: 'var(--r)',
                                     padding: '0.5rem 0.8rem',
                                     fontWeight: 600,
                                     cursor: 'pointer',
-                                    fontSize: '0.8rem',
-                                }}
+                                    fontSize: '0.8rem' }}
                             >
                                 Close
                             </button>
@@ -328,14 +319,13 @@ export default function MapboxLocationPicker({
                                 onClick={() => onConfirm(selected)}
                                 style={{
                                     border: 'none',
-                                    background: selected ? '#005bd3' : '#93c5fd',
+                                    background: selected ? 'var(--accent)' : 'var(--accent-200)',
                                     color: '#fff',
-                                    borderRadius: '8px',
+                                    borderRadius: 'var(--r)',
                                     padding: '0.5rem 0.8rem',
                                     fontWeight: 700,
                                     cursor: selected ? 'pointer' : 'not-allowed',
-                                    fontSize: '0.8rem',
-                                }}
+                                    fontSize: '0.8rem' }}
                             >
                                 Confirm Location
                             </button>

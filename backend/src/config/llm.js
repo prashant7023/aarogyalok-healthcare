@@ -19,8 +19,96 @@ const SAFE_DEFAULT_RESULT = {
   home_advice: 'Stay hydrated, get adequate rest, and consult a licensed doctor for a proper diagnosis.'
 };
 
+// Returned when the AI could not produce a usable answer (API down, invalid JSON).
+// It must NOT say "mild, home care is fine": we know nothing about this patient,
+// so we route them to a human doctor. Red-flag rules below still apply on top.
+const EMERGENCY_NUMBER = process.env.EMERGENCY_NUMBER || '112';
+const AMBULANCE_NUMBER = process.env.AMBULANCE_NUMBER || '108';
+
+const UNAVAILABLE_RESULT = {
+  possible_diseases: ['Automated analysis unavailable'],
+  condition_details: [
+    {
+      name: 'Automated analysis unavailable',
+      explanation: 'We could not analyse your symptoms automatically right now. Please get them checked by a doctor.',
+      common_causes: ['Service temporarily unavailable'],
+    },
+  ],
+  disease_category: 'General Medicine',
+  can_home_care: false,
+  abnormal_case: false,
+  severity: 'moderate',
+  recommended_specialist: 'General Physician',
+  urgency_level: 'Within 24 hours',
+  home_advice: `Automated analysis is unavailable, so please consult a doctor. If you have chest pain, trouble breathing, fainting, confusion, one-sided weakness or heavy bleeding, call ${AMBULANCE_NUMBER} / ${EMERGENCY_NUMBER} immediately.`,
+};
+
 const ALLOWED_SEVERITY = new Set(['mild', 'moderate', 'severe']);
 const ALLOWED_URGENCY = new Set(['Emergency', 'Within 24 hours', 'Visit within a week']);
+
+// LLMs often answer "critical", "high", "serious"... Previously anything outside
+// mild|moderate|severe silently became "mild" — i.e. the most dangerous answers
+// were downgraded to the safest-looking one. Map synonyms, and treat anything
+// unrecognised as "moderate" (see a doctor), never "mild".
+const SEVERITY_SYNONYMS = {
+  critical: 'severe', emergency: 'severe', high: 'severe', serious: 'severe', urgent: 'severe',
+  medium: 'moderate', intermediate: 'moderate',
+  low: 'mild', minor: 'mild',
+};
+const normalizeSeverity = (value) => {
+  const s = typeof value === 'string' ? value.trim().toLowerCase() : '';
+  if (ALLOWED_SEVERITY.has(s)) return s;
+  if (SEVERITY_SYNONYMS[s]) return SEVERITY_SYNONYMS[s];
+  return 'moderate';
+};
+
+// Deterministic red-flag rules. These run on the patient's own words AFTER the
+// LLM, and can only escalate, never downgrade. They also work when the LLM is down.
+const RED_FLAG_RULES = [
+  { label: 'Possible heart attack (chest pain with breathlessness / sweating / arm or jaw pain)',
+    test: (t) => /chest\s*(pain|pressure|tightness|heaviness)/.test(t)
+      && /(breath|sweat|left arm|jaw|faint|dizz|nause)/.test(t) },
+  { label: 'Severe breathing difficulty',
+    test: (t) => /(can'?t|cannot|unable to|hard to|difficulty)\s*breath|gasping|choking|blue lips|lips turning blue/.test(t) },
+  { label: 'Possible stroke (face drooping, slurred speech, one-sided weakness)',
+    test: (t) => /(face|facial)\s*droop|slurred speech|one side|one-side|half (of )?(my |the )?body|sudden (weakness|numbness)|paraly/.test(t) },
+  { label: 'Loss of consciousness or seizure',
+    test: (t) => /unconscious|fainted|passed out|seizure|convulsion|\bfits\b/.test(t) },
+  { label: 'Serious bleeding',
+    test: (t) => /(vomit|cough)\w*\s*(up\s*)?blood|blood in (vomit|stool)|black (tarry )?stool|heavy bleeding|bleeding (heavily|won'?t stop)/.test(t) },
+  { label: 'Severe allergic reaction',
+    test: (t) => /(swell\w*)\s*(of\s*)?(the\s*)?(face|lips|tongue|throat)|(face|lips|tongue|throat)\s*(is\s*)?swell/.test(t) },
+  { label: 'Poisoning, overdose or snake bite',
+    test: (t) => /poison|overdose|snake\s*bite|swallowed (bleach|acid|pesticide)/.test(t) },
+  { label: 'Risk of self-harm',
+    test: (t) => /suicid|kill myself|end my life|self[-\s]?harm/.test(t),
+    advice: 'Please reach out now: Tele-MANAS 14416 (free, 24x7) or call ' },
+];
+
+const detectRedFlags = (symptomList = []) => {
+  const text = symptomList.join(' . ').toLowerCase();
+  return RED_FLAG_RULES.filter((rule) => rule.test(text));
+};
+
+const applyRedFlagOverride = (result, symptomList) => {
+  const hits = detectRedFlags(symptomList);
+  if (!hits.length) return { ...result, red_flags: [] };
+
+  const selfHarm = hits.find((h) => h.advice);
+  const emergencyAdvice = selfHarm
+    ? `${selfHarm.advice}${EMERGENCY_NUMBER}.`
+    : `These symptoms can be an emergency. Call ${AMBULANCE_NUMBER} (ambulance) or ${EMERGENCY_NUMBER} now, or go to the nearest emergency department. Do not wait for an OPD appointment.`;
+
+  return {
+    ...result,
+    severity: 'severe',
+    urgency_level: 'Emergency',
+    can_home_care: false,
+    abnormal_case: true,
+    red_flags: hits.map((h) => h.label),
+    home_advice: `${emergencyAdvice} ${result.home_advice || ''}`.trim(),
+  };
+};
 
 const normalizeUrgency = (value) => {
   const raw = String(value || '').trim();
@@ -113,7 +201,7 @@ const normalizeConditionDetails = (inputDetails, possibleDiseases) => {
 
 const normalizeResult = (value) => {
   if (!value || typeof value !== 'object') {
-    return SAFE_DEFAULT_RESULT;
+    return UNAVAILABLE_RESULT;
   }
 
   const possibleDiseases = Array.isArray(value.possible_diseases)
@@ -124,8 +212,7 @@ const normalizeResult = (value) => {
       .map((item) => item.trim())
     : SAFE_DEFAULT_RESULT.possible_diseases;
 
-  const severity = typeof value.severity === 'string' ? value.severity.trim().toLowerCase() : '';
-  const normalizedSeverity = ALLOWED_SEVERITY.has(severity) ? severity : SAFE_DEFAULT_RESULT.severity;
+  const normalizedSeverity = normalizeSeverity(value.severity);
   const normalizedUrgency = normalizeUrgency(value.urgency_level);
   const finalPossibleDiseases = possibleDiseases.length > 0 ? possibleDiseases : SAFE_DEFAULT_RESULT.possible_diseases;
   const conditionDetails = normalizeConditionDetails(value.condition_details, finalPossibleDiseases);
@@ -326,13 +413,20 @@ const analyzeSymptoms = async (symptoms, options = {}) => {
 
   const userPrompt = `A patient reports these symptoms:\n${symptomList.map((s) => `- ${s}`).join('\n')}\n\nInput context: ${isLikelyKeywordOnlyInput ? 'Likely short keyword/tag input with limited context.' : 'Detailed free-text input with richer context.'}\n\n${specializationInstruction}\n\nTriage instructions:\n1) Consider combinations of all symptoms, not a single symptom in isolation.\n2) If severe red flags are not explicitly present, do not default to emergency severity.\n3) Keep output clinically cautious, patient-friendly, and practical.\n4) If multiple symptoms are present, provide multiple plausible differentials ranked by likelihood (not just one cause).\n5) condition_details must include one entry for each item in possible_diseases, in the same order.\n6) possible_diseases must be 3 to 4 unique items, ordered by likelihood.\n7) Avoid over-severe triage for sparse input unless explicit red-flag symptoms are present.\n\nReturn exactly this JSON shape:\n{\n  "possible_diseases": ["condition1", "condition2", "condition3"],\n  "condition_details": [\n    {\n      "name": "condition1",\n      "explanation": "Simple patient-friendly explanation (1-2 lines)",\n      "common_causes": ["cause1", "cause2", "cause3"]\n    }\n  ],\n  "disease_category": "Short clinical category label",\n  "can_home_care": true,\n  "abnormal_case": false,\n  "severity": "mild|moderate|severe",\n  "recommended_specialist": "Specialist name",\n  "urgency_level": "Emergency|Within 24 hours|Visit within a week",\n  "home_advice": "Short healthcare/medication-safe advice with emergency warning signs when relevant"\n}`;
 
-  const rawText = await groqChat([
-    { role: 'system', content: systemPrompt },
-    { role: 'user', content: userPrompt },
-  ], { temperature: 0.1, responseFormat: { type: 'json_object' } });
+  let rawText = '';
+  try {
+    rawText = await groqChat([
+      { role: 'system', content: systemPrompt },
+      { role: 'user', content: userPrompt },
+    ], { temperature: 0.1, responseFormat: { type: 'json_object' } });
+  } catch (err) {
+    // LLM outage must not mean "no triage": fall back + still run red-flag rules.
+    console.error('[symptom] LLM call failed:', err.message);
+    return applyRedFlagOverride(UNAVAILABLE_RESULT, symptomList);
+  }
 
   if (!rawText) {
-    return SAFE_DEFAULT_RESULT;
+    return applyRedFlagOverride(UNAVAILABLE_RESULT, symptomList);
   }
 
   try {
@@ -344,12 +438,12 @@ const analyzeSymptoms = async (symptoms, options = {}) => {
         availableSpecializations,
       });
     }
-    return normalized;
+    return applyRedFlagOverride(normalized, symptomList);
   } catch (_) {
-    return SAFE_DEFAULT_RESULT;
+    return applyRedFlagOverride(UNAVAILABLE_RESULT, symptomList);
   }
 };
 
 const llmModel = null;
 
-module.exports = { llmModel, analyzeSymptoms };
+module.exports = { llmModel, analyzeSymptoms, detectRedFlags, normalizeSeverity, EMERGENCY_NUMBER, AMBULANCE_NUMBER };

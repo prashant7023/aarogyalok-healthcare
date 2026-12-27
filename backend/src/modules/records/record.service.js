@@ -169,9 +169,15 @@ const createRecord = async (userId, data, fileUrl, uploadedFile) => {
     );
     const medicineMap = inferDurationForMedicines(parsedMedicineMap);
 
+    // Explicit fields only. Spreading `data` (req.body) after userId let a caller
+    // send `userId` and write records + medication reminders into ANOTHER
+    // patient's account.
     const record = await HealthRecord.create({
+        title: data.title,
+        description: data.description,
+        fileType: data.fileType,
+        createdByDoctorId: data.createdByDoctorId || null,
         userId,
-        ...data,
         ocrText,
         ocrSummary,
         medicineMap,
@@ -215,7 +221,6 @@ const getDoctorConsultedPatientIds = async (doctorId) => {
                 $or: [
                     { status: 'completed' },
                     { markedBy: 'completed' },
-                    { 'appointment.status': 'completed' },
                 ],
             },
         },
@@ -235,14 +240,29 @@ const getDoctorScopedRecords = async (doctorId) => {
         .sort({ createdAt: -1 });
 };
 
-const getRecordById = async (id, userId, isPrivileged) => {
-    if (isPrivileged) return HealthRecord.findById(id).populate('userId', 'name email');
-    return HealthRecord.findOne({ _id: id, userId });
+// Doctors: only records of patients they have consulted (same rule as the list
+// view). Previously any doctor could read ANY record by its id.
+const getRecordById = async (id, user) => {
+    if (user.role === 'doctor') {
+        const record = await HealthRecord.findById(id).populate('userId', 'name email');
+        if (!record) return null;
+        const allowed = await hasDoctorConsultedPatient(user._id, record.userId?._id || record.userId);
+        return allowed ? record : null;
+    }
+    if (['hospital', 'admin'].includes(user.role)) {
+        return HealthRecord.findById(id).populate('userId', 'name email');
+    }
+    return HealthRecord.findOne({ _id: id, userId: user._id });
 };
 
-const deleteRecord = async (id, userId, isPrivileged) => {
-    if (isPrivileged) return HealthRecord.findByIdAndDelete(id);
-    return HealthRecord.findOneAndDelete({ _id: id, userId });
+// A patient may delete their own records. A doctor may delete only records they
+// uploaded themselves, never the patient's own history.
+const deleteRecord = async (id, user) => {
+    if (user.role === 'doctor') {
+        return HealthRecord.findOneAndDelete({ _id: id, createdByDoctorId: user._id });
+    }
+    if (['hospital', 'admin'].includes(user.role)) return HealthRecord.findByIdAndDelete(id);
+    return HealthRecord.findOneAndDelete({ _id: id, userId: user._id });
 };
 
 const hasDoctorConsultedPatient = async (doctorId, patientId) => {
@@ -251,23 +271,17 @@ const hasDoctorConsultedPatient = async (doctorId, patientId) => {
     const patient = await Patient.findById(patientId).lean();
     if (!patient) return false;
 
-    const patientName = String(patient?.name || '').trim();
-    const escapedName = patientName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const doctorObjectId = mongoose.Types.ObjectId.isValid(String(doctorId))
         ? new mongoose.Types.ObjectId(String(doctorId))
         : doctorId;
 
-    const matchPatient = patientName
-        ? {
-            $or: [
-                { patientId: patient._id },
-                { patientName: { $regex: `^${escapedName}$`, $options: 'i' } },
-            ],
-        }
-        : { patientId: patient._id };
-
+    // Match by account id ONLY. Matching on the typed-in patientName meant a doctor
+    // could add a walk-in named "Priya Sharma", mark it completed, and unlock the
+    // full history of every registered patient with that name.
+    // Also, "the whole session was completed" no longer counts: a patient who
+    // booked and then cancelled was never consulted.
     const consulted = await Booking.aggregate([
-        { $match: matchPatient },
+        { $match: { patientId: patient._id } },
         {
             $lookup: {
                 from: 'appointments',
@@ -283,7 +297,6 @@ const hasDoctorConsultedPatient = async (doctorId, patientId) => {
                 $or: [
                     { status: 'completed' },
                     { markedBy: 'completed' },
-                    { 'appointment.status': 'completed' },
                 ],
             },
         },
@@ -294,17 +307,9 @@ const hasDoctorConsultedPatient = async (doctorId, patientId) => {
 };
 
 const getPatientFullReport = async (patientId) => {
-    const patient = await Patient.findById(patientId).lean();
-    const patientName = String(patient?.name || '').trim();
-
-    const bookingQuery = patientName
-        ? {
-            $or: [
-                { patientId },
-                { patientName: { $regex: `^${patientName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, $options: 'i' } },
-            ],
-        }
-        : { patientId };
+    // By account id only. Name matching merged other people's visits (same name)
+    // into this patient's medical report.
+    const bookingQuery = { patientId };
 
     const [
         records,

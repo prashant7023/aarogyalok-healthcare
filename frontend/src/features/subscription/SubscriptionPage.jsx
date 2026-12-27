@@ -68,14 +68,14 @@ export default function SubscriptionPage() {
                 <div style={{ display: 'flex', justifyContent: 'space-between', gap: '0.7rem', alignItems: 'center', flexWrap: 'wrap' }}>
                     <div>
                         <h2 style={{ marginBottom: '0.35rem', display: 'inline-flex', alignItems: 'center', gap: '0.45rem' }}>
-                            <Sparkles size={18} color="#2563eb" /> Subscription
+                            <Sparkles size={18} color="var(--accent)" /> Subscription
                         </h2>
                         <p style={{ color: 'var(--text-light)', margin: 0 }}>
                             Choose the right {isDoctor ? 'doctor' : 'patient'} plan for AarogyaLok workflows.
                         </p>
                     </div>
 
-                    <div style={{ display: 'inline-flex', border: '1px solid var(--border)', borderRadius: '999px', padding: '2px', background: '#fff' }}>
+                    <div style={{ display: 'inline-flex', border: '1px solid var(--border)', borderRadius: 'var(--r-sm)', padding: '2px', background: '#fff' }}>
                         <button
                             className={billingCycle === 'monthly' ? 'btn btn-primary btn-sm' : 'btn btn-secondary btn-sm'}
                             onClick={() => setBillingCycle('monthly')}
@@ -105,20 +105,16 @@ export default function SubscriptionPage() {
                             key={plan.id}
                             className="stat-card"
                             style={{
-                                border: active || plan.highlighted ? '1px solid #2563eb' : '1px solid var(--border)',
+                                border: active || plan.highlighted ? '1px solid var(--accent)' : '1px solid var(--border)',
                                 background: active || plan.highlighted
-                                    ? 'linear-gradient(180deg, #f7fbff 0%, #ffffff 70%)'
+                                    ? 'var(--accent-50)'
                                     : '#fff',
-                                boxShadow: active || plan.highlighted ? '0 10px 22px rgba(37,99,235,0.10)' : undefined,
-                            }}
+                                boxShadow: active || plan.highlighted ? 'none' : undefined }}
                         >
                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.4rem' }}>
                                 <div style={{ fontWeight: 700 }}>{plan.name}</div>
                                 {isDoctor ? <Stethoscope size={15} color="var(--text-light)" /> : <UserRound size={15} color="var(--text-light)" />}
                             </div>
-                            {plan.highlighted && (
-                                <span className="badge badge-blue" style={{ marginBottom: '0.45rem' }}>Most Popular</span>
-                            )}
 
                             <div className="stat-value" style={{ fontSize: '1.25rem' }}>{priceLabel} <span style={{ fontSize: '0.9rem', color: 'var(--text-light)' }}>{cycleLabel}</span></div>
                             <div style={{ fontSize: '0.82rem', color: 'var(--text-light)', marginTop: '0.2rem' }}>{plan.description}</div>
@@ -126,12 +122,12 @@ export default function SubscriptionPage() {
                             <ul style={{ margin: '0.55rem 0 0.75rem', paddingLeft: '1.1rem', color: 'var(--text-mid)', fontSize: '0.84rem' }}>
                                 {plan.features.map((f) => (
                                     <li key={f} style={{ listStyle: 'none', marginBottom: '0.28rem', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-                                        <CheckCircle2 size={14} color="#16a34a" /> {f}
+                                        <CheckCircle2 size={14} color="var(--ok)" /> {f}
                                     </li>
                                 ))}
                             </ul>
                             <button className={active ? 'btn btn-secondary' : 'btn btn-primary'} onClick={() => choosePlan(plan.id)}>
-                                {active ? <><BadgeCheck size={15} /> Active</> : <><CreditCard size={15} /> Choose Plan</>}
+                                {active ? <><BadgeCheck size={15} /> Active</> : <><CreditCard size={15} /> Choose plan</>}
                             </button>
                         </div>
                     );

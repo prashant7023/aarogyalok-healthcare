@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import useAuthStore from './authStore';
-import { Activity } from 'lucide-react';
+import AuthAside from './AuthAside';
 
 export default function LoginPage() {
     const [form, setForm] = useState({ email: '', password: '' });
@@ -18,63 +18,61 @@ export default function LoginPage() {
             await login(form.email, form.password);
             navigate('/');
         } catch (err) {
-            setError(err.response?.data?.message || 'Login failed');
+            setError(err.response?.data?.message || 'Could not sign in. Check your email and password.');
         } finally {
             setLoading(false);
         }
     };
 
     return (
-        <div className="auth-page fade-in">
-            <div className="auth-shell">
-                <div className="auth-brand">
-                    <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '0.45rem' }}>
-                        <Activity size={28} color="#005bd3" strokeWidth={2.3} />
-                    </div>
-                    <h1 style={{ fontSize: '1.5rem', marginBottom: '0.2rem' }}>AarogyaLok</h1>
-                    <p style={{ fontSize: '0.88rem', color: '#616161' }}>Healthcare Operations Platform</p>
-                </div>
+        <div className="auth-page">
+            <AuthAside title="Know your turn before you leave home.">
+                Book an OPD token, watch the queue move from your phone, and keep every prescription and report in one place.
+            </AuthAside>
 
-                <div className="auth-card">
-                    <h2 style={{ marginBottom: '1rem', fontWeight: 700, fontSize: '1.2rem' }}>Sign in</h2>
+            <main className="auth-main">
+                <div className="auth-shell">
+                    <h2>Sign in</h2>
+                    <p style={{ marginBottom: '1.5rem' }}>Use the email you registered with.</p>
 
-                    {error && (
-                        <div style={{ background: '#fff1f4', color: '#a32043', padding: '0.7rem 0.85rem', borderRadius: '8px', marginBottom: '0.9rem', fontSize: '0.84rem', border: '1px solid #ffd3df' }}>
-                            {error}
-                        </div>
-                    )}
+                    {error && <div className="alert alert-error" role="alert" style={{ marginBottom: '1rem' }}>{error}</div>}
 
-                    <form onSubmit={handleSubmit}>
+                    <form onSubmit={handleSubmit} noValidate>
                         <div className="form-group">
-                            <label>Email</label>
+                            <label htmlFor="login-email">Email</label>
                             <input
+                                id="login-email"
                                 className="input"
                                 type="email"
-                                placeholder="you@example.com"
+                                autoComplete="email"
+                                placeholder="name@example.com"
                                 value={form.email}
-                                onChange={e => setForm(f => ({ ...f, email: e.target.value }))}
+                                onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
+                                required
                             />
                         </div>
                         <div className="form-group">
-                            <label>Password</label>
+                            <label htmlFor="login-password">Password</label>
                             <input
+                                id="login-password"
                                 className="input"
                                 type="password"
-                                placeholder="••••••••"
+                                autoComplete="current-password"
                                 value={form.password}
-                                onChange={e => setForm(f => ({ ...f, password: e.target.value }))}
+                                onChange={(e) => setForm((f) => ({ ...f, password: e.target.value }))}
+                                required
                             />
                         </div>
-                        <button className="btn btn-primary" type="submit" disabled={loading} style={{ width: '100%', marginTop: '0.5rem', padding: '0.8rem' }}>
-                            {loading ? 'Signing in...' : 'Sign In'}
+                        <button className="btn btn-primary btn-block" type="submit" disabled={loading} style={{ marginTop: '0.5rem', minHeight: 46 }}>
+                            {loading ? 'Signing in…' : 'Sign in'}
                         </button>
                     </form>
 
-                    <p style={{ textAlign: 'center', marginTop: '1rem', color: '#616161', fontSize: '0.85rem' }}>
-                        New here? <Link to="/register" style={{ color: '#005bd3', fontWeight: 700, textDecoration: 'none' }}>Create account</Link>
+                    <p className="auth-switch">
+                        New to AarogyaLok? <Link to="/register" style={{ fontWeight: 600 }}>Create an account</Link>
                     </p>
                 </div>
-            </div>
+            </main>
         </div>
     );
 }

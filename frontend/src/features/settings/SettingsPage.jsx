@@ -1,8 +1,59 @@
 import { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import useAuthStore from '../auth/authStore';
-import { Bell, ShieldCheck, Globe, Save } from 'lucide-react';
 
 const prefKey = (role) => `aarogyalok-settings-${role}`;
+
+const DEFAULTS = {
+    emailNotifications: true,
+    pushNotifications: true,
+    language: 'en',
+    privacyMode: false,
+    clinicAlerts: true,
+    medicationAlerts: true,
+};
+
+// Accessible on/off switch: a button with role="switch", labelled by its row.
+function Switch({ id, checked, onChange, labelId, descId }) {
+    return (
+        <button
+            id={id}
+            type="button"
+            role="switch"
+            aria-checked={checked}
+            aria-labelledby={labelId}
+            aria-describedby={descId}
+            className="switch"
+            onClick={() => onChange(!checked)}
+        >
+            <span className="switch-thumb" aria-hidden="true" />
+        </button>
+    );
+}
+
+function ToggleRow({ id, label, description, checked, onChange }) {
+    return (
+        <div className="setting-row">
+            <div className="setting-row-text">
+                <div id={`${id}-label`} className="setting-row-label">{label}</div>
+                <div id={`${id}-desc`} className="setting-row-desc">{description}</div>
+            </div>
+            <Switch id={id} checked={checked} onChange={onChange} labelId={`${id}-label`} descId={`${id}-desc`} />
+        </div>
+    );
+}
+
+function Section({ title, description, children }) {
+    return (
+        <section className="settings-section">
+            <div className="settings-section-intro">
+                <h2>{title}</h2>
+                {description && <p>{description}</p>}
+            </div>
+            <div className="settings-section-body">{children}</div>
+        </section>
+    );
+}
 
 export default function SettingsPage() {
     const { user } = useAuthStore();
@@ -12,100 +63,117 @@ export default function SettingsPage() {
     const initial = useMemo(() => {
         try {
             const raw = localStorage.getItem(prefKey(role));
-            if (raw) return JSON.parse(raw);
-        } catch (_) {
-            // ignore malformed local storage
+            if (raw) return { ...DEFAULTS, ...JSON.parse(raw) };
+        } catch {
+            // storage blocked or malformed: fall back to defaults
         }
-
-        return {
-            emailNotifications: true,
-            pushNotifications: true,
-            language: 'en',
-            privacyMode: false,
-            clinicAlerts: true,
-            medicationAlerts: true,
-        };
+        return DEFAULTS;
     }, [role]);
 
     const [settings, setSettings] = useState(initial);
-    const [saved, setSaved] = useState(false);
+    const [savedAt, setSavedAt] = useState(null);
 
+    // Switches act immediately, so every change is saved right away.
     const update = (key, value) => {
-        setSaved(false);
-        setSettings((prev) => ({ ...prev, [key]: value }));
-    };
-
-    const save = () => {
-        localStorage.setItem(prefKey(role), JSON.stringify(settings));
-        setSaved(true);
+        setSettings((prev) => {
+            const next = { ...prev, [key]: value };
+            try {
+                localStorage.setItem(prefKey(role), JSON.stringify(next));
+                setSavedAt(new Date());
+            } catch {
+                setSavedAt(null);
+            }
+            return next;
+        });
     };
 
     return (
-        <div className="fade-in" style={{ display: 'grid', gap: '0.9rem' }}>
-            <div className="card" style={{ padding: '1rem 1.1rem' }}>
-                <h2 style={{ marginBottom: '0.35rem' }}>Settings</h2>
-                <p style={{ color: 'var(--text-light)', margin: 0 }}>
-                    Manage your {isDoctor ? 'doctor' : 'patient'} preferences.
-                </p>
+        <div className="fade-in">
+            <div className="page-header">
+                <div>
+                    <h1>Settings</h1>
+                    <p>{isDoctor ? 'How AarogyaLok alerts you about your clinic and patients.' : 'How AarogyaLok reminds you and what it shows on screen.'}</p>
+                </div>
+                <span className="setting-saved" role="status" aria-live="polite">
+                    {savedAt
+                        ? `Saved at ${savedAt.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })}`
+                        : 'Changes save automatically'}
+                </span>
             </div>
 
-            <div className="card" style={{ padding: '1rem 1.1rem' }}>
-                <div style={{ fontWeight: 700, marginBottom: '0.65rem', display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
-                    <Bell size={16} /> Notifications
-                </div>
-                <div style={{ display: 'grid', gap: '0.6rem' }}>
-                    <label style={{ display: 'flex', justifyContent: 'space-between' }}>
-                        <span>Email notifications</span>
-                        <input type="checkbox" checked={settings.emailNotifications} onChange={(e) => update('emailNotifications', e.target.checked)} />
-                    </label>
-                    <label style={{ display: 'flex', justifyContent: 'space-between' }}>
-                        <span>Push notifications</span>
-                        <input type="checkbox" checked={settings.pushNotifications} onChange={(e) => update('pushNotifications', e.target.checked)} />
-                    </label>
+            <div className="card settings-card" style={{ padding: 0 }}>
+                <Section title="Account" description="Details from your sign-up.">
+                    <div className="setting-row">
+                        <div className="setting-row-label">Name</div>
+                        <div className="setting-row-value">{user?.name || 'Not set'}</div>
+                    </div>
+                    <div className="setting-row">
+                        <div className="setting-row-label">Email</div>
+                        <div className="setting-row-value">{user?.email || 'Not set'}</div>
+                    </div>
+                    <div className="setting-row">
+                        <div className="setting-row-label">Account type</div>
+                        <div className="setting-row-value" style={{ textTransform: 'capitalize' }}>{role}</div>
+                    </div>
+                    <div className="setting-row">
+                        <div className="setting-row-label">Plan</div>
+                        <Link to="/subscription" className="btn btn-secondary btn-sm">See plans</Link>
+                    </div>
+                </Section>
+
+                <Section title="Notifications" description="Choose how we reach you.">
                     {isDoctor ? (
-                        <label style={{ display: 'flex', justifyContent: 'space-between' }}>
-                            <span>Clinic queue alerts</span>
-                            <input type="checkbox" checked={settings.clinicAlerts} onChange={(e) => update('clinicAlerts', e.target.checked)} />
-                        </label>
+                        <ToggleRow
+                            id="clinic-alerts"
+                            label="New bookings and queue changes"
+                            description="Alert me when a patient takes or cancels a token in my session."
+                            checked={settings.clinicAlerts}
+                            onChange={(v) => update('clinicAlerts', v)}
+                        />
                     ) : (
-                        <label style={{ display: 'flex', justifyContent: 'space-between' }}>
-                            <span>Medication reminder alerts</span>
-                            <input type="checkbox" checked={settings.medicationAlerts} onChange={(e) => update('medicationAlerts', e.target.checked)} />
-                        </label>
+                        <ToggleRow
+                            id="med-alerts"
+                            label="Medicine reminders"
+                            description="Notify me when a dose is due, even if the app is closed."
+                            checked={settings.medicationAlerts}
+                            onChange={(v) => update('medicationAlerts', v)}
+                        />
                     )}
-                </div>
-            </div>
+                    <ToggleRow
+                        id="push"
+                        label="Push notifications"
+                        description="Show alerts on this device through the browser."
+                        checked={settings.pushNotifications}
+                        onChange={(v) => update('pushNotifications', v)}
+                    />
+                    <ToggleRow
+                        id="email"
+                        label="Email"
+                        description={isDoctor ? 'A daily summary of your sessions.' : 'Token confirmations and visit summaries.'}
+                        checked={settings.emailNotifications}
+                        onChange={(v) => update('emailNotifications', v)}
+                    />
+                </Section>
 
-            <div className="card" style={{ padding: '1rem 1.1rem' }}>
-                <div style={{ fontWeight: 700, marginBottom: '0.65rem', display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
-                    <Globe size={16} /> Preferences
-                </div>
-                <div style={{ display: 'grid', gap: '0.65rem' }}>
-                    <label style={{ display: 'grid', gap: '0.25rem' }}>
-                        <span style={{ color: 'var(--text-light)', fontSize: '0.85rem' }}>Language</span>
-                        <select className="input" value={settings.language} onChange={(e) => update('language', e.target.value)}>
+                <Section title="Display" description="Language and what appears on screen.">
+                    <div className="setting-row">
+                        <div className="setting-row-text">
+                            <label htmlFor="language" className="setting-row-label" style={{ marginBottom: 0 }}>Language</label>
+                            <div className="setting-row-desc">Used for labels and messages.</div>
+                        </div>
+                        <select id="language" className="select" style={{ width: 'auto', minWidth: 160 }} value={settings.language} onChange={(e) => update('language', e.target.value)}>
                             <option value="en">English</option>
-                            <option value="hi">Hindi</option>
+                            <option value="hi">हिन्दी (Hindi)</option>
                         </select>
-                    </label>
-                </div>
-            </div>
-
-            <div className="card" style={{ padding: '1rem 1.1rem' }}>
-                <div style={{ fontWeight: 700, marginBottom: '0.65rem', display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
-                    <ShieldCheck size={16} /> Privacy
-                </div>
-                <label style={{ display: 'flex', justifyContent: 'space-between' }}>
-                    <span>Hide sensitive data previews</span>
-                    <input type="checkbox" checked={settings.privacyMode} onChange={(e) => update('privacyMode', e.target.checked)} />
-                </label>
-            </div>
-
-            <div style={{ display: 'flex', gap: '0.6rem', alignItems: 'center' }}>
-                <button className="btn btn-primary" onClick={save}>
-                    <Save size={15} /> Save Settings
-                </button>
-                {saved && <span style={{ color: '#16a34a', fontSize: '0.86rem' }}>Saved successfully.</span>}
+                    </div>
+                    <ToggleRow
+                        id="privacy"
+                        label="Hide health details in previews"
+                        description="Notifications say 'You have a reminder' instead of naming the medicine or diagnosis."
+                        checked={settings.privacyMode}
+                        onChange={(v) => update('privacyMode', v)}
+                    />
+                </Section>
             </div>
         </div>
     );

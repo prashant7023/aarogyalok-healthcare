@@ -44,8 +44,8 @@ export default function DoctorDashboard() {
         <div className="fade-in queue-page">
             <div className="page-header" style={{ marginBottom: '2rem' }}>
                 <div>
-                    <h1>Doctor Dashboard</h1>
-                    <p>Welcome back, Dr. {user?.name}</p>
+                    <h1>Your OPD sessions</h1>
+                    <p>Open a session, then manage the queue and walk-ins from it.</p>
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', flexWrap: 'wrap' }}>
                     <button

@@ -4,8 +4,19 @@ const { sendSuccess } = require('../../../shared/utils/response');
 
 /* ---- CRUD -------------------------------------------------------- */
 
+// Fields a patient may set on their own medication. userId, prescribedByDoctorId,
+// prescribedByDoctorName, adherenceHistory are server-controlled: accepting them
+// from req.body let a user create reminders in someone else's account, move a
+// medication to another user, or fake a "prescribed by Dr X" label.
+const PATIENT_EDITABLE_FIELDS = ['medicineName', 'dosage', 'scheduleTimes', 'startDate', 'endDate'];
+const pickEditable = (body = {}) =>
+    PATIENT_EDITABLE_FIELDS.reduce((acc, key) => {
+        if (body[key] !== undefined) acc[key] = body[key];
+        return acc;
+    }, {});
+
 const createMedication = asyncHandler(async (req, res) => {
-    const med = await medicationService.createMedication(req.user._id, req.body);
+    const med = await medicationService.createMedication(req.user._id, pickEditable(req.body));
     sendSuccess(res, med, 'Medication created', 201);
 });
 
@@ -21,7 +32,7 @@ const getMedication = asyncHandler(async (req, res) => {
 });
 
 const updateMedication = asyncHandler(async (req, res) => {
-    const med = await medicationService.updateMedication(req.params.id, req.user._id, req.body);
+    const med = await medicationService.updateMedication(req.params.id, req.user._id, pickEditable(req.body));
     if (!med) return res.status(404).json({ success: false, message: 'Not found' });
     sendSuccess(res, med, 'Medication updated');
 });

@@ -1,15 +1,17 @@
 import { useState, useEffect, useMemo } from 'react';
 import { createPortal } from 'react-dom';
-import { Calendar, Clock, MapPin, FileText, XCircle, RefreshCw, Hash, Timer, Activity, Star, MessageSquare } from 'lucide-react';
+import { MapPin, XCircle, RefreshCw, Star } from 'lucide-react';
 import { io } from 'socket.io-client';
 import api from '../../shared/utils/api';
+import useAuthStore from '../auth/authStore';
 
 const formatEta = (value) => {
-    if (!value) return '—';
+    if (!value) return '–';
     return new Date(value).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 };
 
 export default function MyAppointments() {
+    const token = useAuthStore((s) => s.token);
     const [bookings, setBookings] = useState([]);
     const [loading, setLoading] = useState(false);
     const [reviewTarget, setReviewTarget] = useState(null);
@@ -28,7 +30,9 @@ export default function MyAppointments() {
         if (appointmentIds.length === 0) return;
 
         const socketUrl = (import.meta.env.VITE_API_URL || 'http://localhost:5000/api').replace(/\/api\/?$/, '');
-        const socket = io(socketUrl);
+        // Authenticated socket joins the private user room, where the server sends
+        // this patient's prescription (it is no longer broadcast to the whole queue).
+        const socket = io(socketUrl, { auth: { token } });
 
         socket.on('connect', () => {
             appointmentIds.forEach((appointmentId) => {
@@ -90,7 +94,7 @@ export default function MyAppointments() {
         return () => {
             socket.disconnect();
         };
-    }, [appointmentIds]);
+    }, [appointmentIds, token]);
 
     const fetchBookings = async () => {
         setLoading(true);
@@ -170,253 +174,165 @@ export default function MyAppointments() {
         [bookings]
     );
 
+    const pastBookings = bookings.filter((b) => b.status !== 'confirmed');
+    const doneCount = bookings.filter((b) => b.status === 'completed').length;
+
+    const doctorOf = (appointment) =>
+        String(appointment?.doctorId?.name || appointment?.doctorName || 'Unknown').replace(/^dr\.?\s*/i, '');
+    const dateOf = (appointment) =>
+        appointment?.appointmentDate
+            ? new Date(appointment.appointmentDate).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })
+            : 'Date not set';
+
+    const renderPrescription = (booking) => {
+        const has = booking.doctorPrescription || booking.doctorPrescriptionSummary || booking.doctorPrescriptionFileUrl || (booking.prescribedMedicines?.length || 0) > 0;
+        if (!has) return null;
+        return (
+            <div className="token-rx">
+                <div className="dash-subhead" style={{ fontSize: '0.9rem' }}>Prescription</div>
+                {booking.doctorPrescriptionSummary && <p style={{ color: 'var(--ink-2)', fontSize: '0.9rem', margin: '0.5rem 0' }}>{booking.doctorPrescriptionSummary}</p>}
+                {booking.doctorPrescription && <p style={{ color: 'var(--ink-2)', fontSize: '0.9rem', margin: '0.5rem 0' }}>{booking.doctorPrescription}</p>}
+                {(booking.prescribedMedicines?.length || 0) > 0 && (
+                    <ul className="token-rx-meds">
+                        {booking.prescribedMedicines.map((medicine, index) => <li key={`${medicine}-${index}`}>{medicine}</li>)}
+                    </ul>
+                )}
+                {booking.doctorPrescriptionFileUrl && (
+                    <a href={booking.doctorPrescriptionFileUrl} target="_blank" rel="noreferrer" style={{ fontSize: '0.88rem', fontWeight: 600 }}>
+                        Open prescription file
+                    </a>
+                )}
+            </div>
+        );
+    };
+
     return (
         <div className="fade-in">
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1rem', flexWrap: 'wrap', gap: '0.5rem' }}>
-                <h1 style={{ fontSize: '1.15rem', fontWeight: 700, color: '#0f172a' }}>My Queue Tokens</h1>
-                <button
-                    onClick={fetchBookings}
-                    disabled={loading}
-                    style={{
-                        padding: '0.45rem 0.85rem',
-                        borderRadius: '8px',
-                        border: 'none',
-                        background: '#3b82f6',
-                        color: '#fff',
-                        fontWeight: 600,
-                        cursor: 'pointer',
-                        fontSize: '0.8rem',
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '5px',
-                    }}
-                >
-                    <RefreshCw size={13} /> Refresh
+            <div className="page-header">
+                <div>
+                    <h1>My tokens</h1>
+                    <p>Your place in the queue updates live. You don't need to refresh.</p>
+                </div>
+                <button type="button" className="btn btn-secondary" onClick={fetchBookings} disabled={loading}>
+                    <RefreshCw size={15} /> Refresh
                 </button>
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.75rem', marginBottom: '1rem', padding: '0.75rem 1rem', background: '#f8fafc', border: '1px solid #e1e3e5', borderRadius: '10px' }}>
-                <div style={{ display: 'flex', gap: '1.5rem', alignItems: 'center', flexWrap: 'wrap' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                        <div style={{ width: 8, height: 8, borderRadius: '50%', background: '#005bd3' }} />
-                        <span style={{ fontSize: '0.72rem', color: '#8a8a8a', textTransform: 'uppercase', letterSpacing: '0.05em', fontWeight: 600 }}>Total</span>
-                        <span style={{ fontSize: '1.35rem', fontWeight: 800, color: '#303030', lineHeight: 1 }}>{bookings.length}</span>
-                    </div>
-                    <div style={{ width: 1, height: 28, background: '#e1e3e5' }} />
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                        <div style={{ width: 8, height: 8, borderRadius: '50%', background: '#f59e0b' }} />
-                        <span style={{ fontSize: '0.72rem', color: '#8a8a8a', textTransform: 'uppercase', letterSpacing: '0.05em', fontWeight: 600 }}>Active</span>
-                        <span style={{ fontSize: '1.35rem', fontWeight: 800, color: '#f59e0b', lineHeight: 1 }}>{activeBookings.length}</span>
-                    </div>
-                    <div style={{ width: 1, height: 28, background: '#e1e3e5' }} />
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                        <div style={{ width: 8, height: 8, borderRadius: '50%', background: '#008060' }} />
-                        <span style={{ fontSize: '0.72rem', color: '#8a8a8a', textTransform: 'uppercase', letterSpacing: '0.05em', fontWeight: 600 }}>Done</span>
-                        <span style={{ fontSize: '1.35rem', fontWeight: 800, color: '#008060', lineHeight: 1 }}>{bookings.filter(b => b.status === 'completed').length}</span>
-                    </div>
-                </div>
-                <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#005bd3', background: '#ebf4ff', padding: '0.3rem 0.75rem', borderRadius: '6px', display: 'flex', alignItems: 'center', gap: '5px' }}>
-                    <Activity size={13} color="#005bd3" /> Live Queue
-                </span>
+            <div className="stats-grid">
+                <div className="stat-card"><div className="stat-label">Waiting now</div><div className="stat-value">{activeBookings.length}</div></div>
+                <div className="stat-card"><div className="stat-label">Visits completed</div><div className="stat-value">{doneCount}</div></div>
+                <div className="stat-card"><div className="stat-label">All tokens</div><div className="stat-value">{bookings.length}</div></div>
             </div>
 
             {loading ? (
-                <div style={{ textAlign: 'center', padding: '2rem', color: '#94a3b8', background: '#fff', borderRadius: '10px', border: '1px dashed #e2e8f0' }}>
-                    <Clock size={28} style={{ margin: '0 auto 0.5rem', opacity: 0.35 }} />
-                    <div style={{ fontWeight: 600, fontSize: '0.9rem', color: '#475569' }}>Loading...</div>
+                <div className="card" style={{ textAlign: 'center', padding: '2.5rem 1rem' }}>
+                    <div className="spinner" style={{ margin: '0 auto 0.6rem' }} />
+                    <p>Loading your tokens…</p>
                 </div>
             ) : bookings.length === 0 ? (
-                <div style={{ textAlign: 'center', padding: '2.5rem 1rem', color: '#94a3b8', background: '#fff', borderRadius: '10px', border: '1px dashed #e2e8f0' }}>
-                    <Calendar size={28} style={{ margin: '0 auto 0.5rem', opacity: 0.35 }} />
-                    <div style={{ fontWeight: 600, fontSize: '0.9rem', color: '#475569' }}>No queue tokens yet</div>
-                    <p style={{ fontSize: '0.8rem', marginTop: '0.2rem' }}>Book an appointment to get your token.</p>
+                <div className="card" style={{ textAlign: 'center', padding: '2.5rem 1rem', borderStyle: 'dashed' }}>
+                    <h3 style={{ marginBottom: '0.3rem' }}>No tokens yet</h3>
+                    <p style={{ fontSize: '0.9rem' }}>Take a token from an open OPD session and it will show up here.</p>
                 </div>
             ) : (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-                    {bookings.map((booking) => {
-                        const appointment = booking.appointmentId;
-                        const doctorRating = Number(appointment?.doctorId?.rating || 0);
-                        const doctorRatingCount = Number(appointment?.doctorId?.ratingCount || 0);
-                        const currentToken = appointment?.currentTokenNumber || null;
-                        const isCompleted = booking.status === 'completed' || booking.markedBy === 'completed';
-                        const isCancelled = booking.status === 'cancelled';
-                        const isWaiting = !isCompleted && !isCancelled;
-                        const hasReview = Number(booking?.patientReview?.rating) >= 1;
-                        const waitMinutes = booking.estimatedWaitMinutes ?? 0;
-                        const accentColor = isCompleted ? '#008060' : isCancelled ? '#dc2626' : '#005bd3';
-
-                        return (
-                            <div
-                                key={booking._id}
-                                style={{
-                                    background: '#fff',
-                                    border: '1px solid #e1e3e5',
-                                    borderRadius: '12px',
-                                    overflow: 'hidden',
-                                }}
-                            >
-                                {/* Card header — doctor name on top */}
-                                <div style={{ background: '#f8fafc', borderBottom: '1px solid #e1e3e5', padding: '0.65rem 1rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem', flexWrap: 'wrap' }}>
-                                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-                                        {/* Token badge */}
-                                        <div style={{ background: '#005bd3', color: '#fff', borderRadius: '8px', padding: '0.28rem 0.6rem', fontWeight: 800, fontSize: '0.85rem', lineHeight: 1.2, textAlign: 'center', flexShrink: 0 }}>
-                                            <div style={{ fontSize: '0.55rem', fontWeight: 600, opacity: 0.8, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Token</div>
-                                            {booking.tokenNumber}
-                                        </div>
-                                        {/* Doctor name */}
-                                        <div>
-                                            <div style={{ fontSize: '0.67rem', color: '#8a8a8a', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.04em' }}>Doctor</div>
-                                            <div style={{ fontWeight: 800, fontSize: '0.95rem', color: '#005bd3' }}>
-                                                Dr. {appointment?.doctorId?.name || appointment?.doctorName || 'Unknown'}
+                <>
+                    {activeBookings.length > 0 && (
+                        <section style={{ marginBottom: '2rem' }}>
+                            <h2 className="dash-subhead" style={{ fontSize: '1rem', marginBottom: '0.75rem' }}>Waiting</h2>
+                            <div style={{ display: 'grid', gap: '0.75rem' }}>
+                                {activeBookings.map((booking) => {
+                                    const appointment = booking.appointmentId;
+                                    const currentToken = appointment?.currentTokenNumber || null;
+                                    const ahead = currentToken ? Math.max(0, booking.tokenNumber - currentToken) : null;
+                                    return (
+                                        <article key={booking._id} className="token-card">
+                                            <div className="token-card-num">
+                                                <span>Token</span>
+                                                <strong className="mono">{booking.tokenNumber}</strong>
                                             </div>
-                                            <div style={{ marginTop: '0.1rem', fontSize: '0.72rem', color: '#b45309', display: 'inline-flex', alignItems: 'center', gap: '4px', background: '#fff7ed', border: '1px solid #fed7aa', borderRadius: '999px', padding: '0.06rem 0.4rem' }}>
-                                                <Star size={11} fill="#f59e0b" color="#f59e0b" />
-                                                {doctorRating > 0 ? `${doctorRating.toFixed(1)} (${doctorRatingCount})` : 'No ratings'}
+                                            <div className="token-card-body">
+                                                <div style={{ display: 'flex', justifyContent: 'space-between', gap: '0.75rem', flexWrap: 'wrap', alignItems: 'baseline' }}>
+                                                    <h3 style={{ fontSize: '1.1rem' }}>Dr. {doctorOf(appointment)}</h3>
+                                                    <span className="badge badge-yellow">{ahead === 0 ? 'You are next' : 'In queue'}</span>
+                                                </div>
+                                                <div style={{ color: 'var(--ink-3)', fontSize: '0.9rem', marginTop: '0.2rem' }}>
+                                                    {appointment?.title || 'OPD session'} · {dateOf(appointment)}
+                                                </div>
+                                                <dl className="token-facts">
+                                                    <div><dt>Now serving</dt><dd className="mono">{currentToken || '–'}</dd></div>
+                                                    <div><dt>Ahead of you</dt><dd className="mono">{ahead ?? '–'}</dd></div>
+                                                    <div><dt>Your turn, about</dt><dd className="mono">{formatEta(booking.estimatedTurnTime)}</dd></div>
+                                                </dl>
+                                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap', marginTop: '0.9rem' }}>
+                                                    <span style={{ color: 'var(--ink-3)', fontSize: '0.88rem', display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                                                        <MapPin size={14} /> {appointment?.address || 'Address not added'}
+                                                    </span>
+                                                    <button type="button" className="btn btn-danger btn-sm" onClick={() => handleCancel(booking._id)}>
+                                                        <XCircle size={14} /> Cancel token
+                                                    </button>
+                                                </div>
                                             </div>
-                                        </div>
-                                    </div>
-                                    {/* Status badge */}
-                                    <span style={{ padding: '0.28rem 0.7rem', borderRadius: '6px', fontSize: '0.74rem', fontWeight: 700, background: isCompleted ? '#d1fae5' : isCancelled ? '#fee2e2' : '#fef3c7', color: isCompleted ? '#008060' : isCancelled ? '#dc2626' : '#b45309' }}>
-                                        {isCompleted ? '✅ Treated' : isCancelled ? '❌ Cancelled' : '⏳ Waiting'}
-                                    </span>
-                                </div>
-
-                                {/* Card body */}
-                                <div style={{ padding: '0.85rem 1rem' }}>
-                                    {/* Session title */}
-                                    <div style={{ fontWeight: 700, fontSize: '1rem', color: '#303030', marginBottom: '0.5rem' }}>
-                                        {appointment?.title || 'Appointment'}
-                                    </div>
-
-                                    {/* Date + Location */}
-                                    <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap', fontSize: '0.78rem', color: '#8a8a8a', marginBottom: '0.6rem' }}>
-                                        <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                                            <Calendar size={12} color="#94a3b8" />
-                                            {appointment?.appointmentDate ? new Date(appointment.appointmentDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '—'}
-                                        </span>
-                                        <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                                            <MapPin size={12} color="#94a3b8" />
-                                            {appointment?.address || '—'}
-                                        </span>
-                                    </div>
-
-                                    {/* Queue chips */}
-                                    <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap', marginBottom: booking.description ? '0.6rem' : 0 }}>
-                                        <span style={{ padding: '0.25rem 0.6rem', borderRadius: '6px', fontSize: '0.72rem', fontWeight: 700, background: '#ebf4ff', color: '#005bd3', display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
-                                            <Hash size={10} /> My Token: {booking.tokenNumber}
-                                        </span>
-                                        <span style={{ padding: '0.25rem 0.6rem', borderRadius: '6px', fontSize: '0.72rem', fontWeight: 700, background: '#f1f2f3', color: '#303030', display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
-                                            <Activity size={10} /> Current: {currentToken || '-'}
-                                        </span>
-                                        <span style={{ padding: '0.25rem 0.6rem', borderRadius: '6px', fontSize: '0.72rem', fontWeight: 700, background: '#f0fdfa', color: '#0f766e', display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
-                                            <Timer size={10} /> ETA: {formatEta(booking.estimatedTurnTime)}
-                                        </span>
-                                        <span style={{ padding: '0.25rem 0.6rem', borderRadius: '6px', fontSize: '0.72rem', fontWeight: 700, background: '#f8fafc', color: '#64748b', display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
-                                            <Clock size={10} /> Wait: {waitMinutes} min
-                                        </span>
-                                    </div>
-
-                                    {booking.description && (
-                                        <div style={{ fontSize: '0.78rem', color: '#8a8a8a', lineHeight: 1.5, display: 'flex', alignItems: 'flex-start', gap: '5px' }}>
-                                            <FileText size={11} style={{ marginTop: '2px', flexShrink: 0 }} />
-                                            {booking.description}
-                                        </div>
-                                    )}
-
-                                    {isCompleted && (booking.doctorPrescription || booking.doctorPrescriptionSummary || booking.doctorPrescriptionFileUrl || (booking.prescribedMedicines?.length || 0) > 0) && (
-                                        <div style={{ marginTop: '0.7rem', border: '1px solid #d1fae5', background: '#f0fdf4', borderRadius: '8px', padding: '0.55rem 0.65rem' }}>
-                                            <div style={{ fontSize: '0.74rem', fontWeight: 800, color: '#047857', marginBottom: '0.3rem' }}>
-                                                Doctor Prescription
-                                            </div>
-
-                                            {booking.doctorPrescriptionSummary && (
-                                                <div style={{ fontSize: '0.78rem', color: '#065f46', lineHeight: 1.5, marginBottom: (booking.doctorPrescription || booking.doctorPrescriptionFileUrl || booking.prescribedMedicines?.length) ? '0.45rem' : 0 }}>
-                                                    <strong>Summary:</strong> {booking.doctorPrescriptionSummary}
-                                                </div>
-                                            )}
-
-                                            {booking.doctorPrescription && (
-                                                <div style={{ fontSize: '0.78rem', color: '#14532d', lineHeight: 1.5, marginBottom: booking.prescribedMedicines?.length ? '0.45rem' : 0 }}>
-                                                    {booking.doctorPrescription}
-                                                </div>
-                                            )}
-
-                                            {booking.doctorPrescriptionFileUrl && (
-                                                <div style={{ marginBottom: booking.prescribedMedicines?.length ? '0.45rem' : 0 }}>
-                                                    <a
-                                                        href={booking.doctorPrescriptionFileUrl}
-                                                        target="_blank"
-                                                        rel="noreferrer"
-                                                        style={{ fontSize: '0.78rem', fontWeight: 700, color: '#0369a1', textDecoration: 'underline' }}
-                                                    >
-                                                        View uploaded prescription file
-                                                    </a>
-                                                </div>
-                                            )}
-
-                                            {(booking.prescribedMedicines?.length || 0) > 0 && (
-                                                <div style={{ display: 'flex', gap: '0.35rem', flexWrap: 'wrap' }}>
-                                                    {booking.prescribedMedicines.map((medicine, index) => (
-                                                        <span
-                                                            key={`${medicine}-${index}`}
-                                                            style={{ fontSize: '0.72rem', fontWeight: 700, color: '#047857', background: '#dcfce7', borderRadius: '999px', padding: '0.18rem 0.48rem' }}
-                                                        >
-                                                            {medicine}
-                                                        </span>
-                                                    ))}
-                                                </div>
-                                            )}
-                                        </div>
-                                    )}
-                                </div>
-
-                                {/* Card footer — cancel */}
-                                {isWaiting && (
-                                    <div style={{ padding: '0.55rem 1rem', borderTop: '1px solid #f1f2f3', display: 'flex', justifyContent: 'flex-end' }}>
-                                        <button
-                                            onClick={() => handleCancel(booking._id)}
-                                            style={{ display: 'flex', alignItems: 'center', gap: '4px', padding: '0.35rem 0.75rem', background: '#fff', color: '#dc2626', border: '1px solid #fecaca', borderRadius: '6px', fontSize: '0.75rem', fontWeight: 600, cursor: 'pointer' }}
-                                        >
-                                            <XCircle size={12} /> Cancel Token
-                                        </button>
-                                    </div>
-                                )}
-
-                                {isCompleted && (
-                                    <div style={{ padding: '0.55rem 1rem', borderTop: '1px solid #f1f2f3', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
-                                        <div style={{ fontSize: '0.78rem', color: '#334155', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                                            <Star size={13} color={hasReview ? '#f59e0b' : '#94a3b8'} />
-                                            {hasReview
-                                                ? `Your rating: ${booking.patientReview.rating}/5`
-                                                : 'Rate your doctor consultation'}
-                                        </div>
-                                        <button
-                                            onClick={() => openReview(booking)}
-                                            style={{ display: 'flex', alignItems: 'center', gap: '5px', padding: '0.35rem 0.75rem', background: hasReview ? '#fff7ed' : '#ebf4ff', color: hasReview ? '#b45309' : '#005bd3', border: `1px solid ${hasReview ? '#fed7aa' : '#bfdbfe'}`, borderRadius: '6px', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' }}
-                                        >
-                                            <MessageSquare size={12} /> {hasReview ? 'Update Review' : 'Rate Doctor'}
-                                        </button>
-                                    </div>
-                                )}
+                                        </article>
+                                    );
+                                })}
                             </div>
-                        );
-                    })}
-                </div>
+                        </section>
+                    )}
+
+                    {pastBookings.length > 0 && (
+                        <section>
+                            <h2 className="dash-subhead" style={{ fontSize: '1rem', marginBottom: '0.25rem' }}>Past visits</h2>
+                            <div>
+                                {pastBookings.map((booking) => {
+                                    const appointment = booking.appointmentId;
+                                    const isCompleted = booking.status === 'completed' || booking.markedBy === 'completed';
+                                    const hasReview = Number(booking?.patientReview?.rating) >= 1;
+                                    return (
+                                        <article key={booking._id} className="past-visit">
+                                            <div className="past-visit-head">
+                                                <div style={{ minWidth: 0 }}>
+                                                    <div style={{ display: 'flex', gap: '0.6rem', alignItems: 'baseline', flexWrap: 'wrap' }}>
+                                                        <strong style={{ color: 'var(--ink)' }}>Dr. {doctorOf(appointment)}</strong>
+                                                        <span style={{ color: 'var(--ink-3)', fontSize: '0.88rem' }}>{appointment?.title}</span>
+                                                    </div>
+                                                    <div style={{ color: 'var(--ink-4)', fontSize: '0.85rem', marginTop: '0.15rem' }}>
+                                                        {dateOf(appointment)} · token <span className="mono">{booking.tokenNumber}</span>
+                                                        {booking.description ? ` · ${booking.description}` : ''}
+                                                    </div>
+                                                </div>
+                                                <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', flexShrink: 0 }}>
+                                                    <span className={isCompleted ? 'badge badge-green' : 'badge badge-gray'}>{isCompleted ? 'Seen' : 'Cancelled'}</span>
+                                                    {isCompleted && (
+                                                        <button type="button" className="btn btn-ghost btn-sm" onClick={() => openReview(booking)}>
+                                                            <Star size={14} fill={hasReview ? 'var(--star)' : 'none'} color={hasReview ? 'var(--star)' : 'currentColor'} />
+                                                            {hasReview ? `Rated ${booking.patientReview.rating}/5` : 'Rate'}
+                                                        </button>
+                                                    )}
+                                                </div>
+                                            </div>
+                                            {isCompleted && renderPrescription(booking)}
+                                        </article>
+                                    );
+                                })}
+                            </div>
+                        </section>
+                    )}
+                </>
             )}
 
             {reviewTarget && createPortal(
-                <div style={{ position: 'fixed', inset: 0, background: 'rgba(15, 23, 42, 0.35)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 40, padding: '1rem' }}>
-                    <div style={{ width: '100%', maxWidth: '540px', background: '#fff', borderRadius: '12px', border: '1px solid #e2e8f0', boxShadow: '0 24px 48px rgba(15, 23, 42, 0.18)' }}>
-                        <div style={{ padding: '0.9rem 1rem', borderBottom: '1px solid #f1f5f9', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <div style={{ position: 'fixed', inset: 0, background: 'rgba(21,26,22, 0.35)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 40, padding: '1rem' }}>
+                    <div style={{ width: '100%', maxWidth: '540px', background: '#fff', borderRadius: 'var(--r)', border: '1px solid var(--line)', boxShadow: 'var(--overlay-shadow)' }}>
+                        <div style={{ padding: '0.9rem 1rem', borderBottom: '1px solid var(--sunk)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                             <div>
-                                <div style={{ fontSize: '0.9rem', fontWeight: 800, color: '#0f172a' }}>Rate Doctor Consultation</div>
-                                <div style={{ fontSize: '0.76rem', color: '#64748b', marginTop: '2px' }}>Dr. {reviewTarget?.appointmentId?.doctorId?.name || reviewTarget?.appointmentId?.doctorName || 'Doctor'}</div>
+                                <div style={{ fontSize: '0.9rem', fontWeight: 800, color: 'var(--ink)' }}>Rate your consultation</div>
+                                <div style={{ fontSize: '0.76rem', color: 'var(--ink-3)', marginTop: '2px' }}>Dr. {reviewTarget?.appointmentId?.doctorId?.name || reviewTarget?.appointmentId?.doctorName || 'Doctor'}</div>
                             </div>
-                            <button onClick={closeReview} style={{ border: '1px solid #e2e8f0', background: '#fff', borderRadius: '8px', width: 30, height: 30, cursor: 'pointer', color: '#64748b' }}>×</button>
+                            <button onClick={closeReview} style={{ border: '1px solid var(--line)', background: '#fff', borderRadius: 'var(--r)', width: 30, height: 30, cursor: 'pointer', color: 'var(--ink-3)' }}>×</button>
                         </div>
 
                         <div style={{ padding: '1rem' }}>
-                            <div style={{ fontSize: '0.82rem', color: '#334155', marginBottom: '0.45rem', fontWeight: 700 }}>Your Rating</div>
+                            <div style={{ fontSize: '0.82rem', color: 'var(--ink-2)', marginBottom: '0.45rem', fontWeight: 700 }}>Your rating</div>
                             <div style={{ display: 'flex', gap: '0.35rem', marginBottom: '0.8rem' }}>
                                 {[1, 2, 3, 4, 5].map((star) => {
                                     const active = star <= Number(reviewForm.rating);
@@ -428,29 +344,29 @@ export default function MyAppointments() {
                                             style={{ border: 'none', background: 'transparent', cursor: 'pointer', padding: 0 }}
                                             title={`${star} star${star > 1 ? 's' : ''}`}
                                         >
-                                            <Star size={24} color={active ? '#f59e0b' : '#cbd5e1'} fill={active ? '#f59e0b' : 'none'} />
+                                            <Star size={24} color={active ? 'var(--warn)' : 'var(--line-strong)'} fill={active ? 'var(--warn)' : 'none'} />
                                         </button>
                                     );
                                 })}
                             </div>
 
-                            <div style={{ fontSize: '0.82rem', color: '#334155', marginBottom: '0.45rem', fontWeight: 700 }}>Review (optional)</div>
+                            <div style={{ fontSize: '0.82rem', color: 'var(--ink-2)', marginBottom: '0.45rem', fontWeight: 700 }}>Review (optional)</div>
                             <textarea
                                 value={reviewForm.comment}
                                 onChange={(e) => setReviewForm((prev) => ({ ...prev, comment: e.target.value.slice(0, 500) }))}
                                 rows={4}
                                 placeholder="Share your experience with the doctor..."
-                                style={{ width: '100%', borderRadius: '10px', border: '1px solid #cbd5e1', padding: '0.7rem 0.75rem', resize: 'vertical', fontFamily: 'inherit', fontSize: '0.85rem' }}
+                                style={{ width: '100%', borderRadius: 'var(--r)', border: '1px solid var(--line-strong)', padding: '0.7rem 0.75rem', resize: 'vertical', fontFamily: 'inherit', fontSize: '0.85rem' }}
                             />
-                            <div style={{ marginTop: '0.35rem', fontSize: '0.72rem', color: '#64748b', textAlign: 'right' }}>{reviewForm.comment.length}/500</div>
+                            <div style={{ marginTop: '0.35rem', fontSize: '0.72rem', color: 'var(--ink-3)', textAlign: 'right' }}>{reviewForm.comment.length}/500</div>
                         </div>
 
-                        <div style={{ padding: '0.85rem 1rem', borderTop: '1px solid #f1f5f9', display: 'flex', justifyContent: 'flex-end', gap: '0.5rem' }}>
-                            <button onClick={closeReview} disabled={reviewSubmitting} style={{ padding: '0.45rem 0.85rem', borderRadius: '8px', border: '1px solid #cbd5e1', background: '#fff', color: '#334155', fontWeight: 600, cursor: 'pointer' }}>
+                        <div style={{ padding: '0.85rem 1rem', borderTop: '1px solid var(--sunk)', display: 'flex', justifyContent: 'flex-end', gap: '0.5rem' }}>
+                            <button onClick={closeReview} disabled={reviewSubmitting} style={{ padding: '0.45rem 0.85rem', borderRadius: 'var(--r)', border: '1px solid var(--line-strong)', background: '#fff', color: 'var(--ink-2)', fontWeight: 600, cursor: 'pointer' }}>
                                 Cancel
                             </button>
-                            <button onClick={submitReview} disabled={reviewSubmitting} style={{ padding: '0.45rem 0.85rem', borderRadius: '8px', border: 'none', background: '#005bd3', color: '#fff', fontWeight: 700, cursor: reviewSubmitting ? 'not-allowed' : 'pointer', opacity: reviewSubmitting ? 0.65 : 1 }}>
-                                {reviewSubmitting ? 'Submitting...' : 'Submit Review'}
+                            <button onClick={submitReview} disabled={reviewSubmitting} style={{ padding: '0.45rem 0.85rem', borderRadius: 'var(--r)', border: 'none', background: 'var(--accent)', color: '#fff', fontWeight: 700, cursor: reviewSubmitting ? 'not-allowed' : 'pointer', opacity: reviewSubmitting ? 0.65 : 1 }}>
+                                {reviewSubmitting ? 'Submitting…' : 'Submit review'}
                             </button>
                         </div>
                     </div>

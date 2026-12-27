@@ -342,6 +342,17 @@ const recalculateDoctorRating = async (doctorId) => {
     await doctor.save();
 };
 
+const toPublicQueueEntry = ({ patientName, ...entry }) => entry;
+
+// appointmentDate + scheduleStartTime ("HH:mm") as a Date, or null.
+const getSessionStart = (appointment) => {
+    if (!appointment?.appointmentDate) return null;
+    const start = new Date(appointment.appointmentDate);
+    const [h, m] = String(appointment.scheduleStartTime || '').split(':').map(Number);
+    if (Number.isFinite(h) && Number.isFinite(m)) start.setHours(h, m, 0, 0);
+    return Number.isNaN(start.getTime()) ? null : start;
+};
+
 const recalculateQueueForAppointment = async (appointmentId, io) => {
     const appointment = await Appointment.findById(appointmentId);
 
@@ -354,7 +365,11 @@ const recalculateQueueForAppointment = async (appointmentId, io) => {
         status: ACTIVE_QUEUE_BOOKING_STATUS,
     }).sort({ tokenNumber: 1, createdAt: 1 });
 
+    // ETA must start from the session start, not "now": for a session tomorrow
+    // at 10:00 the first patient's turn is tomorrow 10:00, not 10 minutes away.
     const now = new Date();
+    const sessionStart = getSessionStart(appointment);
+    const etaBase = sessionStart && sessionStart > now ? sessionStart : now;
     const duration = appointment.consultationDurationMinutes || 10;
 
     if (queuedBookings.length > 0) {
@@ -362,8 +377,8 @@ const recalculateQueueForAppointment = async (appointmentId, io) => {
             updateOne: {
                 filter: { _id: booking._id },
                 update: {
-                    estimatedWaitMinutes: index * duration,
-                    estimatedTurnTime: new Date(now.getTime() + index * duration * 60000),
+                    estimatedWaitMinutes: Math.round((etaBase - now) / 60000) + index * duration,
+                    estimatedTurnTime: new Date(etaBase.getTime() + index * duration * 60000),
                 },
             },
         }));
@@ -379,7 +394,8 @@ const recalculateQueueForAppointment = async (appointmentId, io) => {
         status: ACTIVE_QUEUE_BOOKING_STATUS,
     })
         .select('tokenNumber patientName status estimatedTurnTime estimatedWaitMinutes isOfflineEntry')
-        .sort({ tokenNumber: 1, createdAt: 1 });
+        .sort({ tokenNumber: 1, createdAt: 1 })
+        .lean();
 
     const payload = {
         appointmentId: appointment._id,
@@ -389,7 +405,12 @@ const recalculateQueueForAppointment = async (appointmentId, io) => {
     };
 
     if (io) {
-        io.to(`appointment-${appointment._id}`).emit('queue-updated', payload);
+        // Anyone can join the appointment room, so it only gets token numbers/ETAs,
+        // never patient names. The doctor's own room gets the full queue.
+        io.to(`appointment-${appointment._id}`).emit('queue-updated', {
+            ...payload,
+            queue: refreshedQueue.map(toPublicQueueEntry),
+        });
         io.to(`doctor-${appointment.doctorId}`).emit('queue-updated', payload);
     }
 
@@ -1023,17 +1044,25 @@ const markPatient = async (bookingId, doctorId, markStatus, treatmentData = {}, 
     await booking.save();
 
     if (io) {
-        io.to(`appointment-${booking.appointmentId._id}`).emit('booking-status-updated', {
+        const statusEvent = {
             appointmentId: booking.appointmentId._id.toString(),
             bookingId: booking._id.toString(),
             tokenNumber: booking.tokenNumber,
             status: booking.status,
             markedBy: booking.markedBy,
-            doctorPrescription: booking.doctorPrescription,
-            doctorPrescriptionFileUrl: booking.doctorPrescriptionFileUrl,
-            doctorPrescriptionSummary: booking.doctorPrescriptionSummary,
-            prescribedMedicines: booking.prescribedMedicines,
-        });
+        };
+        // Everyone waiting in this session is in the appointment room, so the
+        // prescription must NOT go there — it goes only to the patient's own room.
+        io.to(`appointment-${booking.appointmentId._id}`).emit('booking-status-updated', statusEvent);
+        if (booking.patientId) {
+            io.to(`user-${booking.patientId}`).emit('booking-status-updated', {
+                ...statusEvent,
+                doctorPrescription: booking.doctorPrescription,
+                doctorPrescriptionFileUrl: booking.doctorPrescriptionFileUrl,
+                doctorPrescriptionSummary: booking.doctorPrescriptionSummary,
+                prescribedMedicines: booking.prescribedMedicines,
+            });
+        }
     }
 
     await recalculateQueueForAppointment(booking.appointmentId._id, io);
@@ -1226,11 +1255,12 @@ const getAppointmentWithSlots = async (appointmentId) => {
         applyDoctorRatingStats(refreshedAppointment.doctorId);
     }
 
+    // Public (unauthenticated) endpoint: expose queue positions, not patient names.
     const queue = await Booking.find({
         appointmentId,
         status: ACTIVE_QUEUE_BOOKING_STATUS,
     })
-        .select('tokenNumber patientName status estimatedTurnTime estimatedWaitMinutes isOfflineEntry')
+        .select('tokenNumber status estimatedTurnTime estimatedWaitMinutes isOfflineEntry')
         .sort({ tokenNumber: 1, createdAt: 1 });
 
     return {

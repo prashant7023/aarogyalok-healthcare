@@ -12,7 +12,7 @@
  * Nothing is added to App.jsx, main.jsx, or AppLayout.jsx.
  */
 import { useState, useCallback } from 'react';
-import { Pill, Check, Clock, X, Plus, Calendar, Activity, Trash2, Bell, Pencil } from 'lucide-react';
+import { Pill, Clock, X, Plus, Activity, Trash2, Bell, Pencil } from 'lucide-react';
 
 import { useMedications } from './hooks/useMedications';
 import { useMedicationSocket } from './hooks/useMedicationSocket';
@@ -28,7 +28,7 @@ import './medication.css';
 function MedCard({ med, onDelete, onEdit }) {
     return (
         <div className="card" style={{ display: 'flex', alignItems: 'center', gap: '1rem', flexWrap: 'wrap', padding: '1.25rem 1.5rem' }}>
-            <div style={{ background: 'var(--primary-soft)', width: 44, height: 44, borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+            <div style={{ background: 'var(--primary-soft)', width: 44, height: 44, borderRadius: 'var(--r)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                 <Pill size={22} color="var(--primary)" />
             </div>
             <div style={{ flex: 1 }}>
@@ -46,14 +46,14 @@ function MedCard({ med, onDelete, onEdit }) {
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
                 <button
                     onClick={() => onEdit(med)}
-                    style={{ background: 'none', border: 'none', cursor: 'pointer', padding: '6px', borderRadius: '8px', color: 'var(--primary)' }}
+                    style={{ background: 'none', border: 'none', cursor: 'pointer', padding: '6px', borderRadius: 'var(--r)', color: 'var(--primary)' }}
                     title="Edit schedule"
                 >
                     <Pencil size={18} />
                 </button>
                 <button
                     onClick={() => onDelete(med._id)}
-                    style={{ background: 'none', border: 'none', cursor: 'pointer', padding: '6px', borderRadius: '8px', color: 'var(--danger)' }}
+                    style={{ background: 'none', border: 'none', cursor: 'pointer', padding: '6px', borderRadius: 'var(--r)', color: 'var(--danger)' }}
                     title="Remove medication"
                 >
                     <Trash2 size={18} />
@@ -127,24 +127,24 @@ export default function MedicationPage() {
         <div className="fade-in med-page">
             <div className="page-header">
                 <div>
-                    <h1>Medication Reminder</h1>
-                    <p>Track scheduled doses, daily adherence, and missed medication patterns.</p>
+                    <h1>Medicines</h1>
+                    <p>Today's doses, what you have taken, and anything you missed.</p>
                 </div>
                 <div className="med-header-actions">
                     {toasts.length > 0 && (
-                        <span style={{ background: 'var(--danger-soft)', color: 'var(--danger)', borderRadius: '999px', padding: '0.25rem 0.65rem', fontSize: '0.75rem', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '4px', border: '1px solid #ffd3df' }}>
+                        <span style={{ background: 'var(--danger-soft)', color: 'var(--danger)', borderRadius: 'var(--r-sm)', padding: '0.25rem 0.65rem', fontSize: '0.75rem', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '4px', border: '1px solid var(--danger-line)' }}>
                             <Bell size={12} /> {toasts.length}
                         </span>
                     )}
                     <button className="btn btn-primary btn-sm" onClick={() => setShowForm((v) => !v)}>
-                        {showForm ? <><X size={15} /> Close</> : <><Plus size={15} /> Add Medication</>}
+                        {showForm ? <><X size={15} /> Close</> : <><Plus size={15} /> Add medicine</>}
                     </button>
                 </div>
             </div>
 
             {/* Error */}
             {error && (
-                <div style={{ background: 'var(--danger-soft)', color: '#a32043', padding: '0.75rem 1rem', borderRadius: '8px', marginBottom: '1rem', fontSize: '0.875rem' }}>
+                <div style={{ background: 'var(--danger-soft)', color: 'var(--danger)', padding: '0.75rem 1rem', borderRadius: 'var(--r)', marginBottom: '1rem', fontSize: '0.875rem' }}>
                     ⚠️ {error}
                 </div>
             )}
@@ -152,31 +152,19 @@ export default function MedicationPage() {
             {/* Adherence ring */}
             <AdherenceStats adherence={adherence} />
 
-            {/* Compact auto-fitting stat row */}
-            <div className="med-stats-grid">
+            {/* Today's numbers: the shared hairline ledger strip */}
+            <div className="stats-grid">
                 {[
-                    { icon: Pill, label: 'Active Meds', val: counts.total, bg: 'var(--primary-soft)', col: 'var(--primary)' },
-                    { icon: Check, label: 'Taken Today', val: counts.taken, bg: 'var(--success-soft)', col: 'var(--success)' },
-                    { icon: Clock, label: 'Pending', val: counts.pending, bg: 'var(--warning-soft)', col: 'var(--warning)' },
-                    { icon: X, label: 'Missed', val: counts.missed, bg: 'var(--danger-soft)', col: 'var(--danger)' },
-                ].map((s) => {
-                    const Icon = s.icon;
-                    return (
-                        <div key={s.label} style={{
-                            background: '#fff', border: '1px solid var(--border)',
-                            borderRadius: '10px', padding: '0.7rem 0.9rem',
-                            display: 'flex', alignItems: 'center', gap: '0.6rem',
-                        }}>
-                            <div style={{ width: 34, height: 34, borderRadius: '8px', background: s.bg, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                                <Icon size={16} color={s.col} />
-                            </div>
-                            <div>
-                                <div style={{ fontSize: '1.25rem', fontWeight: 800, color: 'var(--text-dark)', lineHeight: 1 }}>{s.val}</div>
-                                <div style={{ fontSize: '0.7rem', color: 'var(--text-light)', marginTop: '1px', fontWeight: 600 }}>{s.label}</div>
-                            </div>
-                        </div>
-                    );
-                })}
+                    { label: 'Active medicines', val: counts.total },
+                    { label: 'Taken today', val: counts.taken, tone: 'var(--ok)' },
+                    { label: 'Still due today', val: counts.pending, tone: counts.pending ? 'var(--warn)' : undefined },
+                    { label: 'Missed today', val: counts.missed, tone: counts.missed ? 'var(--danger)' : undefined },
+                ].map((st) => (
+                    <div key={st.label} className="stat-card">
+                        <div className="stat-label">{st.label}</div>
+                        <div className="stat-value" style={st.tone ? { color: st.tone } : undefined}>{st.val}</div>
+                    </div>
+                ))}
             </div>
 
             {/* Slide-in drawer modal */}
@@ -195,31 +183,17 @@ export default function MedicationPage() {
                 onSave={updateMedicationSchedule}
             />
 
-            {/* Tabs */}
-            <div className="med-tabs">
+            <div className="segmented" role="group" aria-label="View" style={{ width: 'fit-content', marginBottom: '1rem' }}>
                 {[
-                    { key: 'today', label: "Today's Reminders", icon: Calendar },
-                    { key: 'active', label: 'Active Medications', icon: Pill },
-                ].map((tab) => {
-                    const Icon = tab.icon;
-                    return (
-                        <button key={tab.key} onClick={() => setActiveTab(tab.key)}
-                            style={{
-                                padding: '0.4rem 1rem', borderRadius: '6px', border: 'none', cursor: 'pointer',
-                                display: 'flex', alignItems: 'center', gap: '5px',
-                                fontSize: '0.8rem', fontWeight: 600,
-                                background: activeTab === tab.key ? '#fff' : 'transparent',
-                                color: activeTab === tab.key ? 'var(--text-dark)' : 'var(--text-mid)',
-                                boxShadow: activeTab === tab.key ? 'var(--shadow-sm)' : 'none',
-                                transition: 'all .15s',
-                            }}>
-                            <Icon size={13} /> {tab.label}
-                        </button>
-                    );
-                })}
+                    { key: 'today', label: 'Today' },
+                    { key: 'active', label: 'All active medicines' },
+                ].map((tab) => (
+                    <button key={tab.key} type="button" aria-pressed={activeTab === tab.key} onClick={() => setActiveTab(tab.key)} style={{ padding: '0 1rem' }}>
+                        {tab.label}
+                    </button>
+                ))}
             </div>
 
-            {/* Tab content */}
             {activeTab === 'today' && (
                 <TodayReminders
                     reminders={todayReminders}

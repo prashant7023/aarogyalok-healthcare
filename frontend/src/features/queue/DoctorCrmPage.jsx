@@ -59,9 +59,9 @@ export default function DoctorCrmPage() {
     const kpis = useMemo(() => {
         const rated = rows.filter((row) => Number(row.lastReviewRating || 0) > 0).length;
         return [
-            { label: 'Unique Patients', value: summary.totalUniquePatients || 0, icon: Users },
-            { label: 'Total Consultations', value: summary.totalConsultations || 0, icon: Stethoscope },
-            { label: 'Patients With Reviews', value: rated, icon: Star },
+            { label: 'Patients seen', value: summary.totalUniquePatients || 0, icon: Users },
+            { label: 'Consultations', value: summary.totalConsultations || 0, icon: Stethoscope },
+            { label: 'Left a review', value: rated, icon: Star },
         ];
     }, [rows, summary]);
 
@@ -73,8 +73,8 @@ export default function DoctorCrmPage() {
         <div className="fade-in queue-page">
             <div className="page-header" style={{ marginBottom: '1.2rem' }}>
                 <div>
-                    <h1>Patient CRM</h1>
-                    <p>All patients consulted by Dr. {user?.name}</p>
+                    <h1>Patients</h1>
+                    <p>Everyone you have consulted, most recent first.</p>
                 </div>
             </div>
 
@@ -111,16 +111,16 @@ export default function DoctorCrmPage() {
                             <th>Patient</th>
                             <th>Contact</th>
                             <th>Visits</th>
-                            <th>Last Consulted</th>
-                            <th>Last Appointment</th>
-                            <th>Last Review</th>
+                            <th>Last seen</th>
+                            <th>Last appointment</th>
+                            <th>Last review</th>
                             <th>Action</th>
                         </tr>
                     </thead>
                     <tbody>
                         {loading ? (
                             <tr>
-                                <td colSpan={7} className="queue-crm-empty">Loading patient CRM data...</td>
+                                <td colSpan={7} className="queue-crm-empty">Loading patient CRM data…</td>
                             </tr>
                         ) : rows.length === 0 ? (
                             <tr>

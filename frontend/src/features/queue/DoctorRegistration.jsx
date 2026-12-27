@@ -116,7 +116,7 @@ export default function DoctorRegistration({ onClose, onSuccess }) {
                         background: 'none',
                         border: 'none',
                         cursor: 'pointer',
-                        color: '#94a3b8',
+                        color: 'var(--ink-4)',
                         padding: '0.5rem'
                     }}
                 >
@@ -127,8 +127,8 @@ export default function DoctorRegistration({ onClose, onSuccess }) {
                     <div style={{
                         width: '60px',
                         height: '60px',
-                        background: 'linear-gradient(135deg, #3b82f6 0%, #2563eb 100%)',
-                        borderRadius: '12px',
+                        background: 'var(--accent)',
+                        borderRadius: 'var(--r)',
                         display: 'inline-flex',
                         alignItems: 'center',
                         justifyContent: 'center',
@@ -139,18 +139,18 @@ export default function DoctorRegistration({ onClose, onSuccess }) {
                     <h2 style={{ fontSize: '1.5rem', fontWeight: 700, marginBottom: '0.5rem' }}>
                         Register as Doctor
                     </h2>
-                    <p style={{ color: '#64748b', fontSize: '0.9rem' }}>
+                    <p style={{ color: 'var(--ink-3)', fontSize: '0.9rem' }}>
                         Set up your profile and availability
                     </p>
                 </div>
 
                 {error && (
                     <div style={{ 
-                        background: '#fee', 
-                        border: '1px solid #fcc', 
+                        background: 'var(--danger-soft)', 
+                        border: '1px solid var(--danger-line)', 
                         padding: '0.75rem', 
-                        borderRadius: '8px',
-                        color: '#c00',
+                        borderRadius: 'var(--r)',
+                        color: 'var(--danger)',
                         marginBottom: '1.5rem',
                         fontSize: '0.9rem'
                     }}>
@@ -162,7 +162,7 @@ export default function DoctorRegistration({ onClose, onSuccess }) {
                     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginBottom: '1.5rem' }}>
                         {/* Personal Info */}
                         <div style={{ gridColumn: '1 / -1' }}>
-                            <h3 style={{ fontSize: '1rem', fontWeight: 600, marginBottom: '1rem', color: '#334155' }}>
+                            <h3 style={{ fontSize: '1rem', fontWeight: 600, marginBottom: '1rem', color: 'var(--ink-2)' }}>
                                 Personal Information
                             </h3>
                         </div>
@@ -182,8 +182,8 @@ export default function DoctorRegistration({ onClose, onSuccess }) {
                                 style={{
                                     width: '100%',
                                     padding: '0.75rem',
-                                    border: '2px solid #e2e8f0',
-                                    borderRadius: '8px',
+                                    border: '2px solid var(--line)',
+                                    borderRadius: 'var(--r)',
                                     fontSize: '0.95rem'
                                 }}
                             />
@@ -204,8 +204,8 @@ export default function DoctorRegistration({ onClose, onSuccess }) {
                                 style={{
                                     width: '100%',
                                     padding: '0.75rem',
-                                    border: '2px solid #e2e8f0',
-                                    borderRadius: '8px',
+                                    border: '2px solid var(--line)',
+                                    borderRadius: 'var(--r)',
                                     fontSize: '0.95rem'
                                 }}
                             />
@@ -227,8 +227,8 @@ export default function DoctorRegistration({ onClose, onSuccess }) {
                                 style={{
                                     width: '100%',
                                     padding: '0.75rem',
-                                    border: '2px solid #e2e8f0',
-                                    borderRadius: '8px',
+                                    border: '2px solid var(--line)',
+                                    borderRadius: 'var(--r)',
                                     fontSize: '0.95rem'
                                 }}
                             />
@@ -248,8 +248,8 @@ export default function DoctorRegistration({ onClose, onSuccess }) {
                                 style={{
                                     width: '100%',
                                     padding: '0.75rem',
-                                    border: '2px solid #e2e8f0',
-                                    borderRadius: '8px',
+                                    border: '2px solid var(--line)',
+                                    borderRadius: 'var(--r)',
                                     fontSize: '0.95rem'
                                 }}
                             />
@@ -257,7 +257,7 @@ export default function DoctorRegistration({ onClose, onSuccess }) {
 
                         {/* Professional Info */}
                         <div style={{ gridColumn: '1 / -1', marginTop: '1rem' }}>
-                            <h3 style={{ fontSize: '1rem', fontWeight: 600, marginBottom: '1rem', color: '#334155' }}>
+                            <h3 style={{ fontSize: '1rem', fontWeight: 600, marginBottom: '1rem', color: 'var(--ink-2)' }}>
                                 Professional Details
                             </h3>
                         </div>
@@ -275,12 +275,12 @@ export default function DoctorRegistration({ onClose, onSuccess }) {
                                 style={{
                                     width: '100%',
                                     padding: '0.75rem',
-                                    border: '2px solid #e2e8f0',
-                                    borderRadius: '8px',
+                                    border: '2px solid var(--line)',
+                                    borderRadius: 'var(--r)',
                                     fontSize: '0.95rem'
                                 }}
                             >
-                                <option value="">Select Specialization</option>
+                                <option value="">Choose specialization</option>
                                 <option value="General Physician">General Physician</option>
                                 <option value="Cardiologist">Cardiologist</option>
                                 <option value="Dermatologist">Dermatologist</option>
@@ -307,8 +307,8 @@ export default function DoctorRegistration({ onClose, onSuccess }) {
                                 style={{
                                     width: '100%',
                                     padding: '0.75rem',
-                                    border: '2px solid #e2e8f0',
-                                    borderRadius: '8px',
+                                    border: '2px solid var(--line)',
+                                    borderRadius: 'var(--r)',
                                     fontSize: '0.95rem'
                                 }}
                             />
@@ -329,8 +329,8 @@ export default function DoctorRegistration({ onClose, onSuccess }) {
                                 style={{
                                     width: '100%',
                                     padding: '0.75rem',
-                                    border: '2px solid #e2e8f0',
-                                    borderRadius: '8px',
+                                    border: '2px solid var(--line)',
+                                    borderRadius: 'var(--r)',
                                     fontSize: '0.95rem'
                                 }}
                             />
@@ -350,8 +350,8 @@ export default function DoctorRegistration({ onClose, onSuccess }) {
                                 style={{
                                     width: '100%',
                                     padding: '0.75rem',
-                                    border: '2px solid #e2e8f0',
-                                    borderRadius: '8px',
+                                    border: '2px solid var(--line)',
+                                    borderRadius: 'var(--r)',
                                     fontSize: '0.95rem'
                                 }}
                             />
@@ -359,7 +359,7 @@ export default function DoctorRegistration({ onClose, onSuccess }) {
 
                         {/* Working Schedule */}
                         <div style={{ gridColumn: '1 / -1', marginTop: '1rem' }}>
-                            <h3 style={{ fontSize: '1rem', fontWeight: 600, marginBottom: '1rem', color: '#334155' }}>
+                            <h3 style={{ fontSize: '1rem', fontWeight: 600, marginBottom: '1rem', color: 'var(--ink-2)' }}>
                                 Working Schedule
                             </h3>
                         </div>
@@ -376,8 +376,8 @@ export default function DoctorRegistration({ onClose, onSuccess }) {
                                 style={{
                                     width: '100%',
                                     padding: '0.75rem',
-                                    border: '2px solid #e2e8f0',
-                                    borderRadius: '8px',
+                                    border: '2px solid var(--line)',
+                                    borderRadius: 'var(--r)',
                                     fontSize: '0.95rem'
                                 }}
                             >
@@ -399,8 +399,8 @@ export default function DoctorRegistration({ onClose, onSuccess }) {
                                 style={{
                                     width: '100%',
                                     padding: '0.75rem',
-                                    border: '2px solid #e2e8f0',
-                                    borderRadius: '8px',
+                                    border: '2px solid var(--line)',
+                                    borderRadius: 'var(--r)',
                                     fontSize: '0.95rem'
                                 }}
                             >
@@ -424,8 +424,8 @@ export default function DoctorRegistration({ onClose, onSuccess }) {
                                 style={{
                                     width: '100%',
                                     padding: '0.75rem',
-                                    border: '2px solid #e2e8f0',
-                                    borderRadius: '8px',
+                                    border: '2px solid var(--line)',
+                                    borderRadius: 'var(--r)',
                                     fontSize: '0.95rem'
                                 }}
                             />
@@ -445,8 +445,8 @@ export default function DoctorRegistration({ onClose, onSuccess }) {
                                 style={{
                                     width: '100%',
                                     padding: '0.75rem',
-                                    border: '2px solid #e2e8f0',
-                                    borderRadius: '8px',
+                                    border: '2px solid var(--line)',
+                                    borderRadius: 'var(--r)',
                                     fontSize: '0.95rem'
                                 }}
                             />
@@ -465,8 +465,8 @@ export default function DoctorRegistration({ onClose, onSuccess }) {
                                 style={{
                                     width: '100%',
                                     padding: '0.75rem',
-                                    border: '2px solid #e2e8f0',
-                                    borderRadius: '8px',
+                                    border: '2px solid var(--line)',
+                                    borderRadius: 'var(--r)',
                                     fontSize: '0.95rem'
                                 }}
                             >
@@ -494,8 +494,8 @@ export default function DoctorRegistration({ onClose, onSuccess }) {
                                 style={{
                                     width: '100%',
                                     padding: '0.75rem',
-                                    border: '2px solid #e2e8f0',
-                                    borderRadius: '8px',
+                                    border: '2px solid var(--line)',
+                                    borderRadius: 'var(--r)',
                                     fontSize: '0.95rem',
                                     fontFamily: 'inherit'
                                 }}
@@ -505,13 +505,13 @@ export default function DoctorRegistration({ onClose, onSuccess }) {
 
                     {/* Preview */}
                     <div style={{ 
-                        background: '#f8fafc', 
-                        border: '2px solid #e2e8f0', 
-                        borderRadius: '8px', 
+                        background: 'var(--sunk)', 
+                        border: '2px solid var(--line)', 
+                        borderRadius: 'var(--r)', 
                         padding: '1rem',
                         marginBottom: '1.5rem',
                         fontSize: '0.85rem',
-                        color: '#475569'
+                        color: 'var(--ink-3)'
                     }}>
                         <strong>Preview: </strong>
                         Working {getWorkingDaysRange().join(', ')} from {formData.workingHoursStart} to {formData.workingHoursEnd}. 
@@ -531,9 +531,9 @@ export default function DoctorRegistration({ onClose, onSuccess }) {
                             type="submit"
                             className="btn btn-primary" 
                             disabled={loading}
-                            style={{ flex: 1, background: '#3b82f6' }}
+                            style={{ flex: 1, background: 'var(--accent)' }}
                         >
-                            {loading ? 'Registering...' : 'Register Doctor'}
+                            {loading ? 'Registering…' : 'Create doctor account'}
                         </button>
                     </div>
                 </form>

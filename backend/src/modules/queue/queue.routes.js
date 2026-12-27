@@ -32,18 +32,18 @@ const upload = multer({
 router.post('/token', protect, issueToken);
 router.get('/my-token', protect, getMyToken);
 router.get('/status/:hospitalId', getQueueStatus);
-router.patch('/next', protect, callNext);
+router.patch('/next', protect, restrict('doctor', 'admin'), callNext);
 
 // ===== DOCTOR ROUTES =====
 // Create appointment session
-router.post('/appointments', protect, appointmentController.createAppointment);
+router.post('/appointments', protect, restrict('doctor'), appointmentController.createAppointment);
 
 // Get doctor's appointments (dashboard)
-router.get('/doctor/appointments', protect, appointmentController.getDoctorAppointments);
-router.get('/doctor/bookings', protect, appointmentController.getDoctorBookings);
+router.get('/doctor/appointments', protect, restrict('doctor'), appointmentController.getDoctorAppointments);
+router.get('/doctor/bookings', protect, restrict('doctor'), appointmentController.getDoctorBookings);
 
 // Doctor dashboard analytics trend
-router.get('/doctor/analytics', protect, appointmentController.getDoctorAnalytics);
+router.get('/doctor/analytics', protect, restrict('doctor'), appointmentController.getDoctorAnalytics);
 
 // Doctor CRM - consulted patients list
 router.get('/doctor/consulted-patients', protect, restrict('doctor'), appointmentController.getDoctorConsultedPatients);
@@ -52,13 +52,13 @@ router.get('/doctor/consulted-patients', protect, restrict('doctor'), appointmen
 router.get('/doctor/patients/:patientId', protect, restrict('doctor'), appointmentController.getDoctorPatientDetails);
 
 // Get appointment details with patient list
-router.get('/doctor/appointments/:appointmentId', protect, appointmentController.getAppointmentDetails);
+router.get('/doctor/appointments/:appointmentId', protect, restrict('doctor'), appointmentController.getAppointmentDetails);
 
 // Mark patient (present/absent/completed)
-router.patch('/doctor/bookings/:bookingId/mark', protect, upload.single('prescriptionFile'), appointmentController.markPatient);
+router.patch('/doctor/bookings/:bookingId/mark', protect, restrict('doctor'), upload.single('prescriptionFile'), appointmentController.markPatient);
 
 // Doctor can add walk-in/offline patient directly to queue
-router.post('/doctor/appointments/:appointmentId/offline-bookings', protect, appointmentController.addOfflinePatientToQueue);
+router.post('/doctor/appointments/:appointmentId/offline-bookings', protect, restrict('doctor'), appointmentController.addOfflinePatientToQueue);
 
 // ===== PATIENT ROUTES =====
 // Browse all appointments
@@ -83,9 +83,12 @@ router.patch('/bookings/:bookingId/review', protect, appointmentController.submi
 router.delete('/bookings/:bookingId', protect, appointmentController.cancelBooking);
 
 // ===== DELETE ROUTES (For clearing data) =====
-router.delete('/admin/appointments/all', protect, appointmentController.deleteAllAppointments);
-router.delete('/admin/bookings/all', protect, appointmentController.deleteAllBookings);
-router.delete('/admin/appointments/:appointmentId', protect, appointmentController.deleteAppointmentById);
-router.delete('/admin/clear-all', protect, appointmentController.clearAllQueueData);
+// These wipe the whole queue. Previously ANY logged-in patient could call them.
+// 'admin' cannot be self-registered, so in practice these are disabled; use
+// scripts/clearQueueData.js locally instead.
+router.delete('/admin/appointments/all', protect, restrict('admin'), appointmentController.deleteAllAppointments);
+router.delete('/admin/bookings/all', protect, restrict('admin'), appointmentController.deleteAllBookings);
+router.delete('/admin/appointments/:appointmentId', protect, restrict('admin'), appointmentController.deleteAppointmentById);
+router.delete('/admin/clear-all', protect, restrict('admin'), appointmentController.clearAllQueueData);
 
 module.exports = router;

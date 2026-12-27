@@ -118,7 +118,7 @@ export default function SymptomPage() {
 
             const res = await api.post('/queue/bookings', payload);
             const tokenNumber = res?.data?.data?.tokenNumber;
-            setBookedToken(tokenNumber || '—');
+            setBookedToken(tokenNumber || '–');
         } catch (e) {
             setBookingError(e.response?.data?.message || 'Auto booking failed. Try another appointment.');
         } finally {
@@ -177,8 +177,8 @@ export default function SymptomPage() {
         <div className="fade-in symptom-page">
             <div className="page-header">
                 <div>
-                    <h1>AI Symptom Checker</h1>
-                    <p>Capture symptoms quickly and receive structured clinical guidance.</p>
+                    <h1>Check your symptoms</h1>
+                    <p>Describe what you feel. You'll get a severity estimate and the right kind of doctor to see.</p>
                 </div>
             </div>
 
@@ -203,7 +203,7 @@ export default function SymptomPage() {
 
                 <div style={{ display: 'flex', gap: '1rem', marginTop: '1.5rem', flexWrap: 'wrap' }}>
                     <button className="btn btn-primary" onClick={analyze} disabled={loading} style={{ flex: 1, minWidth: '200px', padding: '0.85rem' }}>
-                        {loading ? <><span className="spinner" /> Analyzing...</> : <><Activity size={18} /> Analyze Symptoms</>}
+                        {loading ? <><span className="spinner" /> Analyzing…</> : <><Activity size={18} /> Check symptoms</>}
                     </button>
                     <button className="btn btn-secondary" onClick={reset}><RefreshCw size={16} /> Reset</button>
                 </div>
@@ -214,7 +214,7 @@ export default function SymptomPage() {
                 <div className="card fade-in symptom-result-card">
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '1rem', marginBottom: '1rem' }}>
                         <div>
-                            <div style={{ fontSize: '0.78rem', fontWeight: 800, textTransform: 'uppercase', color: 'var(--primary)', letterSpacing: '.05em', marginBottom: '0.4rem' }}>AI Diagnosis Results</div>
+                            <div style={{ fontSize: '0.78rem', fontWeight: 800, color: 'var(--primary)', marginBottom: '0.4rem' }}>AI Diagnosis Results</div>
                             <div style={{ fontSize: '0.9rem', color: 'var(--text-mid)' }}>
                                 Ranked by symptom match confidence
                             </div>
@@ -226,8 +226,8 @@ export default function SymptomPage() {
 
                     <div style={{ display: 'grid', gap: '0.55rem', marginBottom: '0.9rem' }}>
                         {getRankedConditions().map((condition) => (
-                            <div key={`${condition.name}-${condition.rank}`} style={{ border: '1px solid var(--border)', borderRadius: '10px', padding: '0.6rem 0.75rem', background: 'var(--surface-subtle)', display: 'flex', alignItems: 'center', gap: '0.65rem', flexWrap: 'wrap' }}>
-                                <span style={{ minWidth: '24px', height: '24px', borderRadius: '999px', background: 'var(--primary-soft)', color: 'var(--primary-dark)', fontSize: '0.78rem', fontWeight: 800, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
+                            <div key={`${condition.name}-${condition.rank}`} style={{ border: '1px solid var(--border)', borderRadius: 'var(--r)', padding: '0.6rem 0.75rem', background: 'var(--surface-subtle)', display: 'flex', alignItems: 'center', gap: '0.65rem', flexWrap: 'wrap' }}>
+                                <span style={{ minWidth: '24px', height: '24px', borderRadius: 'var(--r-sm)', background: 'var(--primary-soft)', color: 'var(--primary-dark)', fontSize: '0.78rem', fontWeight: 800, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
                                     {condition.rank}
                                 </span>
                                 <span style={{ fontWeight: 700, color: 'var(--text-dark)', fontSize: '0.92rem' }}>{condition.name}</span>
@@ -236,7 +236,7 @@ export default function SymptomPage() {
                     </div>
 
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(280px,1fr))', gap: '0.9rem', marginBottom: '0.9rem' }}>
-                        <div style={{ background: '#fff', padding: '1rem', borderRadius: '12px', border: '1px solid var(--border)' }}>
+                        <div style={{ background: '#fff', padding: '1rem', borderRadius: 'var(--r)', border: '1px solid var(--border)' }}>
                             <div style={{ fontSize: '0.83rem', fontWeight: 700, color: 'var(--primary-dark)', marginBottom: '0.7rem', display: 'flex', alignItems: 'center', gap: '6px' }}>
                                 <FileText size={16} /> Possible Conditions
                             </div>
@@ -248,7 +248,7 @@ export default function SymptomPage() {
                                 ))}
                             </ul>
                         </div>
-                        <div style={{ background: '#fff', padding: '1rem', borderRadius: '12px', border: '1px solid var(--border)' }}>
+                        <div style={{ background: '#fff', padding: '1rem', borderRadius: 'var(--r)', border: '1px solid var(--border)' }}>
                             <div style={{ fontSize: '0.83rem', fontWeight: 700, color: 'var(--primary-dark)', marginBottom: '0.7rem', display: 'flex', alignItems: 'center', gap: '6px' }}>
                                 <CheckCircle2 size={16} /> Home Advice
                             </div>
@@ -256,15 +256,15 @@ export default function SymptomPage() {
                         </div>
                     </div>
 
-                    <div style={{ background: '#fff', padding: '1rem', borderRadius: '12px', border: '1px solid var(--border)', marginBottom: '0.9rem' }}>
+                    <div style={{ background: '#fff', padding: '1rem', borderRadius: 'var(--r)', border: '1px solid var(--border)', marginBottom: '0.9rem' }}>
                         <div style={{ fontSize: '0.83rem', fontWeight: 700, color: 'var(--primary-dark)', marginBottom: '0.7rem' }}>
                             Condition Explanation (Patient Friendly)
                         </div>
                         <div style={{ display: 'grid', gap: '0.75rem' }}>
                             {getRankedConditions().map((item) => (
-                                <div key={`${item.name}-${item.rank}`} style={{ border: '1px solid var(--border)', borderRadius: '10px', padding: '0.8rem 0.9rem', background: 'var(--surface-soft)' }}>
+                                <div key={`${item.name}-${item.rank}`} style={{ border: '1px solid var(--border)', borderRadius: 'var(--r)', padding: '0.8rem 0.9rem', background: 'var(--surface-soft)' }}>
                                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.35rem' }}>
-                                        <span style={{ minWidth: '22px', height: '22px', borderRadius: '999px', background: 'var(--primary-soft)', color: 'var(--primary-dark)', fontSize: '0.74rem', fontWeight: 800, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
+                                        <span style={{ minWidth: '22px', height: '22px', borderRadius: 'var(--r-sm)', background: 'var(--primary-soft)', color: 'var(--primary-dark)', fontSize: '0.74rem', fontWeight: 800, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
                                             {item.rank}
                                         </span>
                                         <div style={{ fontSize: '0.92rem', fontWeight: 700, color: 'var(--text-dark)' }}>{item.name}</div>
@@ -282,35 +282,35 @@ export default function SymptomPage() {
                         </div>
                     </div>
 
-                    <div style={{ background: '#fff', borderRadius: '12px', border: '1px solid var(--border)', padding: '1rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
+                    <div style={{ background: '#fff', borderRadius: 'var(--r)', border: '1px solid var(--border)', padding: '1rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
                         <div>
-                            <div style={{ fontSize: '0.8rem', color: 'var(--text-light)', marginBottom: '0.3rem', fontWeight: 600 }}>Recommended Specialist</div>
+                            <div style={{ fontSize: '0.8rem', color: 'var(--text-light)', marginBottom: '0.3rem', fontWeight: 600 }}>Recommended specialist</div>
                             <div style={{ fontWeight: 800, color: 'var(--text-dark)', fontSize: '1.05rem' }}>{result.aiResult?.recommended_specialist}</div>
                         </div>
                         <div style={{ textAlign: 'right' }}>
-                            <div style={{ fontSize: '0.8rem', color: 'var(--text-light)', marginBottom: '0.3rem', fontWeight: 600 }}>Action Required</div>
+                            <div style={{ fontSize: '0.8rem', color: 'var(--text-light)', marginBottom: '0.3rem', fontWeight: 600 }}>Action needed</div>
                             <div style={{ fontWeight: 800, color: 'var(--text-dark)', fontSize: '1.05rem', textTransform: 'capitalize' }}>{result.aiResult?.urgency_level}</div>
                         </div>
                     </div>
 
                     {result.automationPlan && (
-                        <div style={{ background: '#fff', borderRadius: '12px', border: '1px solid var(--border)', padding: '1rem', marginTop: '0.9rem' }}>
+                        <div style={{ background: '#fff', borderRadius: 'var(--r)', border: '1px solid var(--border)', padding: '1rem', marginTop: '0.9rem' }}>
                             <div style={{ fontSize: '0.83rem', fontWeight: 700, color: 'var(--primary-dark)', marginBottom: '0.75rem' }}>
                                 Automation Workflow Output
                             </div>
 
                             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(220px,1fr))', gap: '0.7rem', marginBottom: '0.8rem' }}>
-                                <div style={{ border: '1px solid var(--border)', borderRadius: '10px', padding: '0.7rem' }}>
-                                    <div style={{ fontSize: '0.75rem', color: 'var(--text-light)', marginBottom: '0.25rem' }}>Disease Category</div>
+                                <div style={{ border: '1px solid var(--border)', borderRadius: 'var(--r)', padding: '0.7rem' }}>
+                                    <div style={{ fontSize: '0.75rem', color: 'var(--text-light)', marginBottom: '0.25rem' }}>Category</div>
                                     <div style={{ fontWeight: 700, color: 'var(--text-dark)' }}>{result.automationPlan?.diseaseCategory || result.aiResult?.disease_category || 'General Medicine'}</div>
                                 </div>
-                                <div style={{ border: '1px solid var(--border)', borderRadius: '10px', padding: '0.7rem' }}>
-                                    <div style={{ fontSize: '0.75rem', color: 'var(--text-light)', marginBottom: '0.25rem' }}>Workflow Stage</div>
+                                <div style={{ border: '1px solid var(--border)', borderRadius: 'var(--r)', padding: '0.7rem' }}>
+                                    <div style={{ fontSize: '0.75rem', color: 'var(--text-light)', marginBottom: '0.25rem' }}>Next step</div>
                                     <div style={{ fontWeight: 700, color: 'var(--text-dark)', textTransform: 'capitalize' }}>{(result.automationPlan?.workflowStage || '').replace(/-/g, ' ') || 'triage'}</div>
                                 </div>
-                                <div style={{ border: '1px solid var(--border)', borderRadius: '10px', padding: '0.7rem' }}>
-                                    <div style={{ fontSize: '0.75rem', color: 'var(--text-light)', marginBottom: '0.25rem' }}>Queue Recommendation</div>
-                                    <div style={{ fontWeight: 700, color: 'var(--text-dark)' }}>{result.automationPlan?.queueRecommendation?.shouldJoinQueue ? 'Join Queue' : 'Home Care First'}</div>
+                                <div style={{ border: '1px solid var(--border)', borderRadius: 'var(--r)', padding: '0.7rem' }}>
+                                    <div style={{ fontSize: '0.75rem', color: 'var(--text-light)', marginBottom: '0.25rem' }}>What to do</div>
+                                    <div style={{ fontWeight: 700, color: 'var(--text-dark)' }}>{result.automationPlan?.queueRecommendation?.shouldJoinQueue ? 'See a doctor' : 'Home care first'}</div>
                                 </div>
                             </div>
 
@@ -335,8 +335,8 @@ export default function SymptomPage() {
                                     </div>
 
                                     {result.automationPlan?.specialistMatchFound === false && (
-                                        <div style={{ border: '1px solid #ffe6b3', background: '#fff8e8', borderRadius: '8px', padding: '0.55rem 0.65rem', marginBottom: '0.5rem' }}>
-                                            <div style={{ fontSize: '0.78rem', color: '#8e6700', fontWeight: 600 }}>
+                                        <div style={{ border: '1px solid var(--warn-line)', background: 'var(--warn-soft)', borderRadius: 'var(--r)', padding: '0.55rem 0.65rem', marginBottom: '0.5rem' }}>
+                                            <div style={{ fontSize: '0.78rem', color: 'var(--warn)', fontWeight: 600 }}>
                                                 Exact specialist is not available right now. Showing alternate available doctors for immediate booking.
                                             </div>
                                         </div>
@@ -344,11 +344,11 @@ export default function SymptomPage() {
 
                                     <div style={{ display: 'grid', gap: '0.5rem' }}>
                                         {result.automationPlan.recommendedProviders.slice(0, 3).map((doc, idx) => (
-                                            <div key={`${doc.name}-${idx}`} style={{ border: '1px solid var(--border)', borderRadius: '8px', padding: '0.55rem 0.7rem', background: 'var(--surface-subtle)' }}>
+                                            <div key={`${doc.name}-${idx}`} style={{ border: '1px solid var(--border)', borderRadius: 'var(--r)', padding: '0.55rem 0.7rem', background: 'var(--surface-subtle)' }}>
                                                 <div style={{ fontWeight: 700, fontSize: '0.86rem', color: 'var(--text-dark)' }}>{doc.name}</div>
                                                 <div style={{ fontSize: '0.78rem', color: 'var(--text-mid)' }}>{doc.specialization || 'General Physician'} {doc.clinicAddress ? `• ${doc.clinicAddress}` : ''}</div>
-                                                <div style={{ fontSize: '0.76rem', color: '#9a6b00', marginTop: '0.2rem', display: 'inline-flex', alignItems: 'center', gap: '4px', background: '#fff7e6', border: '1px solid #ffe2a8', borderRadius: '999px', padding: '0.08rem 0.45rem' }}>
-                                                    <Star size={11} fill="#f59e0b" color="#f59e0b" />
+                                                <div style={{ fontSize: '0.76rem', color: 'var(--warn)', marginTop: '0.2rem', display: 'inline-flex', alignItems: 'center', gap: '4px', background: 'var(--warn-soft)', border: '1px solid var(--warn-line)', borderRadius: 'var(--r-sm)', padding: '0.08rem 0.45rem' }}>
+                                                    <Star size={11} fill="var(--warn)" color="var(--warn)" />
                                                     {Number(doc.rating || 0) > 0
                                                         ? `${Number(doc.rating).toFixed(1)} (${Number(doc.ratingCount || 0)})`
                                                         : 'No ratings'}
@@ -358,7 +358,7 @@ export default function SymptomPage() {
                                                     style={{ marginTop: '0.45rem' }}
                                                     onClick={() => loadDoctorOpenAppointments(doc)}
                                                 >
-                                                    {selectedDoctor?.doctorId === doc.doctorId ? 'Doctor Selected' : 'Select Doctor'}
+                                                    {selectedDoctor?.doctorId === doc.doctorId ? 'Selected' : 'Choose doctor'}
                                                 </button>
                                             </div>
                                         ))}
@@ -372,7 +372,7 @@ export default function SymptomPage() {
                                         <Hospital size={14} /> Open Appointments for {selectedDoctor.name}
                                     </div>
 
-                                    <div style={{ border: '1px solid var(--border)', borderRadius: '8px', padding: '0.7rem', background: 'var(--surface-subtle)', marginBottom: '0.6rem' }}>
+                                    <div style={{ border: '1px solid var(--border)', borderRadius: 'var(--r)', padding: '0.7rem', background: 'var(--surface-subtle)', marginBottom: '0.6rem' }}>
                                         <div style={{ fontSize: '0.78rem', color: 'var(--text-mid)', marginBottom: '0.45rem', fontWeight: 700 }}>
                                             Quick Booking Details (for auto token assignment)
                                         </div>
@@ -415,7 +415,7 @@ export default function SymptomPage() {
 
                                     <div style={{ display: 'grid', gap: '0.5rem' }}>
                                         {doctorOpenLoading && (
-                                            <div style={{ fontSize: '0.82rem', color: 'var(--text-mid)' }}>Loading appointments...</div>
+                                            <div style={{ fontSize: '0.82rem', color: 'var(--text-mid)' }}>Loading appointments…</div>
                                         )}
 
                                         {!doctorOpenLoading && doctorOpenAppointments.length === 0 && (
@@ -423,7 +423,7 @@ export default function SymptomPage() {
                                         )}
 
                                         {!doctorOpenLoading && doctorOpenAppointments.slice(0, 5).map((apt, idx) => (
-                                            <div key={`${apt._id || idx}`} style={{ border: '1px solid var(--border)', borderRadius: '8px', padding: '0.55rem 0.7rem', background: 'var(--surface-subtle)' }}>
+                                            <div key={`${apt._id || idx}`} style={{ border: '1px solid var(--border)', borderRadius: 'var(--r)', padding: '0.55rem 0.7rem', background: 'var(--surface-subtle)' }}>
                                                 <div style={{ fontWeight: 700, fontSize: '0.86rem', color: 'var(--text-dark)' }}>{apt.title}</div>
                                                 <div style={{ fontSize: '0.78rem', color: 'var(--text-mid)' }}>
                                                     {new Date(apt.appointmentDate).toLocaleDateString()} • Token {apt.currentTokenNumber || '-'} • Issued {apt.totalTokensIssued || 0}
@@ -434,7 +434,7 @@ export default function SymptomPage() {
                                                     onClick={() => handleAutoBook({ appointmentId: apt._id })}
                                                     disabled={Boolean(bookingLoadingId)}
                                                 >
-                                                    {bookingLoadingId === apt._id ? 'Booking...' : 'Book Appointment'}
+                                                    {bookingLoadingId === apt._id ? 'Booking…' : 'Book an appointment'}
                                                 </button>
                                             </div>
                                         ))}
@@ -447,8 +447,8 @@ export default function SymptomPage() {
                                     )}
 
                                     {bookedToken && (
-                                        <div style={{ marginTop: '0.55rem', border: '1px solid #c9f0db', background: '#effaf4', borderRadius: '8px', padding: '0.6rem 0.7rem' }}>
-                                            <div style={{ fontWeight: 700, color: '#127a5a', fontSize: '0.82rem' }}>
+                                        <div style={{ marginTop: '0.55rem', border: '1px solid var(--ok-line)', background: 'var(--ok-soft)', borderRadius: 'var(--r)', padding: '0.6rem 0.7rem' }}>
+                                            <div style={{ fontWeight: 700, color: 'var(--ok)', fontSize: '0.82rem' }}>
                                                 Appointment booked successfully. Token #{bookedToken}
                                             </div>
                                             <button className="btn btn-secondary btn-sm" style={{ marginTop: '0.45rem' }} onClick={() => navigate('/queue/my-appointments')}>
@@ -460,11 +460,11 @@ export default function SymptomPage() {
                             )}
 
                             {result.automationPlan?.abnormalCaseDetected && (
-                                <div style={{ border: '1px solid #ffd8e1', background: '#fff4f7', borderRadius: '9px', padding: '0.65rem 0.75rem', display: 'flex', alignItems: 'flex-start', gap: '8px' }}>
-                                    <BellRing size={15} color="#c43256" style={{ marginTop: '2px' }} />
+                                <div style={{ border: '1px solid var(--danger-line)', background: 'var(--danger-soft)', borderRadius: 'var(--r)', padding: '0.65rem 0.75rem', display: 'flex', alignItems: 'flex-start', gap: '8px' }}>
+                                    <BellRing size={15} color="var(--danger)" style={{ marginTop: '2px' }} />
                                     <div>
-                                        <div style={{ fontWeight: 700, color: '#a32043', fontSize: '0.83rem' }}>Abnormal Case Escalation Triggered</div>
-                                        <div style={{ fontSize: '0.78rem', color: '#7f1d38', marginTop: '2px' }}>
+                                        <div style={{ fontWeight: 700, color: 'var(--danger)', fontSize: '0.83rem' }}>Doctors have been alerted about this report</div>
+                                        <div style={{ fontSize: '0.78rem', color: 'var(--danger)', marginTop: '2px' }}>
                                             {result.automationPlan?.doctorNotified
                                                 ? `Doctor notifications sent to ${result.automationPlan?.doctorNotificationCount || 0} provider(s).`
                                                 : 'Case flagged for urgent clinical attention.'}

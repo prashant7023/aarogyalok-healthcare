@@ -41,7 +41,7 @@ function SingleToast({ reminder, onRespond, onDismiss, onSnooze }) {
     }, [id, onDismiss]);
 
     const progress = (secondsLeft / AUTO_DISMISS_SEC) * 100;
-    const progressColor = secondsLeft > 15 ? '#005bd3' : secondsLeft > 7 ? '#b98900' : '#c43256';
+    const progressColor = secondsLeft > 15 ? 'var(--accent)' : secondsLeft > 7 ? 'var(--warn)' : 'var(--danger)';
 
     return (
         <div
@@ -49,23 +49,21 @@ function SingleToast({ reminder, onRespond, onDismiss, onSnooze }) {
             style={{
                 background: '#ffffff',
                 color: 'var(--text-dark)',
-                borderRadius: '14px',
+                borderRadius: 'var(--r)',
                 overflow: 'hidden',
                 border: '1px solid var(--border)',
-                boxShadow: '0 16px 36px rgba(17,18,19,.18)',
+                boxShadow: 'var(--overlay-shadow)',
                 display: 'flex',
-                flexDirection: 'column',
-            }}
+                flexDirection: 'column' }}
         >
             {/* Progress bar at top */}
-            <div style={{ height: '3px', background: '#edf0f2', position: 'relative' }}>
+            <div style={{ height: '3px', background: 'var(--line)', position: 'relative' }}>
                 <div style={{
                     position: 'absolute', left: 0, top: 0, height: '100%',
                     width: `${progress}%`,
                     background: progressColor,
                     transition: 'width 1s linear, background .3s',
-                    borderRadius: '999px',
-                }} />
+                    borderRadius: 'var(--r-sm)' }} />
             </div>
 
             <div style={{ padding: '1.1rem 1.25rem', display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
@@ -75,21 +73,19 @@ function SingleToast({ reminder, onRespond, onDismiss, onSnooze }) {
                         <div style={{
                             position: 'absolute', inset: '-4px',
                             borderRadius: '50%',
-                            background: 'rgba(0, 91, 211, .16)',
-                            animation: 'pulse 2s ease-in-out infinite',
-                        }} />
+                            background: 'rgba(31,107,79,0.14)',
+                            animation: 'pulse 2s ease-in-out infinite' }} />
                         <div style={{
                             background: 'var(--primary)',
                             borderRadius: '50%', width: 38, height: 38,
                             display: 'flex', alignItems: 'center', justifyContent: 'center',
-                            position: 'relative', zIndex: 1,
-                        }}>
+                            position: 'relative', zIndex: 1 }}>
                             <Bell size={17} color="#fff" />
                         </div>
                     </div>
 
                     <div style={{ flex: 1, minWidth: 0 }}>
-                        <div style={{ fontWeight: 700, fontSize: '0.8rem', color: 'var(--primary)', textTransform: 'uppercase', letterSpacing: '.06em', marginBottom: '1px' }}>
+                        <div style={{ fontWeight: 700, fontSize: '0.8rem', color: 'var(--primary)', marginBottom: '1px' }}>
                             Medication Reminder
                         </div>
                         <div style={{ fontSize: '0.75rem', color: 'var(--text-mid)', display: 'flex', alignItems: 'center', gap: '4px' }}>
@@ -104,12 +100,11 @@ function SingleToast({ reminder, onRespond, onDismiss, onSnooze }) {
 
                     <button onClick={() => onDismiss(id)}
                         style={{
-                            background: '#f3f4f5', border: 'none', borderRadius: '50%',
+                            background: 'var(--sunk)', border: 'none', borderRadius: '50%',
                             width: 28, height: 28, display: 'flex', alignItems: 'center', justifyContent: 'center',
-                            cursor: 'pointer', color: 'var(--text-mid)', flexShrink: 0, transition: 'all .15s',
-                        }}
-                        onMouseEnter={(e) => e.currentTarget.style.background = '#e6e8ea'}
-                        onMouseLeave={(e) => e.currentTarget.style.background = '#f3f4f5'}
+                            cursor: 'pointer', color: 'var(--text-mid)', flexShrink: 0, transition: 'all .15s' }}
+                        onMouseEnter={(e) => e.currentTarget.style.background = 'var(--line)'}
+                        onMouseLeave={(e) => e.currentTarget.style.background = 'var(--sunk)'}
                     >
                         <X size={14} />
                     </button>
@@ -118,11 +113,10 @@ function SingleToast({ reminder, onRespond, onDismiss, onSnooze }) {
                 {/* Medicine info */}
                 <div style={{
                     background: 'var(--surface-subtle)',
-                    borderRadius: '12px',
+                    borderRadius: 'var(--r)',
                     padding: '0.75rem 1rem',
                     border: '1px solid var(--border)',
-                    display: 'flex', alignItems: 'center', gap: '0.75rem',
-                }}>
+                    display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
                     <div style={{ fontSize: '1.5rem' }}>💊</div>
                     <div>
                         <div style={{ fontWeight: 800, fontSize: '1rem', color: 'var(--text-dark)', lineHeight: 1.2 }}>
@@ -140,29 +134,27 @@ function SingleToast({ reminder, onRespond, onDismiss, onSnooze }) {
                 <div style={{ display: 'flex', gap: '0.5rem' }}>
                     <button onClick={() => { playTakenSound(); onRespond(id, 'taken'); }}
                         style={{
-                            flex: 1, padding: '0.65rem 0.5rem', borderRadius: '10px', border: 'none',
+                            flex: 1, padding: '0.65rem 0.5rem', borderRadius: 'var(--r)', border: 'none',
                             background: 'var(--success)',
                             color: '#fff', fontWeight: 700, cursor: 'pointer',
                             fontSize: '0.82rem', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '5px',
-                            boxShadow: '0 4px 12px rgba(0,128,96,.24)',
-                            transition: 'transform .1s, box-shadow .1s',
-                        }}
-                        onMouseEnter={(e) => { e.currentTarget.style.transform = 'translateY(-1px)'; e.currentTarget.style.boxShadow = '0 6px 16px rgba(0,128,96,.35)'; }}
-                        onMouseLeave={(e) => { e.currentTarget.style.transform = ''; e.currentTarget.style.boxShadow = '0 4px 12px rgba(0,128,96,.24)'; }}
+                            boxShadow: 'none',
+                            transition: 'transform .1s, box-shadow .1s' }}
+                        onMouseEnter={(e) => { e.currentTarget.style.transform = 'translateY(-1px)'; e.currentTarget.style.boxShadow = '0 6px 16px rgba(31,107,79,.35)'; }}
+                        onMouseLeave={(e) => { e.currentTarget.style.transform = ''; e.currentTarget.style.boxShadow = 'none'; }}
                     >
                         <Check size={14} /> Taken
                     </button>
 
                     <button onClick={() => { playSnoozeSound(); onSnooze(reminder); }}
                         style={{
-                            flex: 1, padding: '0.65rem 0.5rem', borderRadius: '10px',
-                            border: '1px solid #f0d991',
+                            flex: 1, padding: '0.65rem 0.5rem', borderRadius: 'var(--r)',
+                            border: '1px solid var(--warn-line)',
                             background: 'var(--warning-soft)',
-                            color: '#8e6700', fontWeight: 700, cursor: 'pointer',
+                            color: 'var(--warn)', fontWeight: 700, cursor: 'pointer',
                             fontSize: '0.82rem', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '5px',
-                            transition: 'all .15s',
-                        }}
-                        onMouseEnter={(e) => { e.currentTarget.style.background = '#ffeeb7'; }}
+                            transition: 'all .15s' }}
+                        onMouseEnter={(e) => { e.currentTarget.style.background = 'var(--warn-line)'; }}
                         onMouseLeave={(e) => { e.currentTarget.style.background = 'var(--warning-soft)'; }}
                     >
                         <AlarmClock size={14} /> {SNOOZE_MINUTES}m
@@ -170,13 +162,12 @@ function SingleToast({ reminder, onRespond, onDismiss, onSnooze }) {
 
                     <button onClick={() => onRespond(id, 'skipped')}
                         style={{
-                            flex: 1, padding: '0.65rem 0.5rem', borderRadius: '10px',
+                            flex: 1, padding: '0.65rem 0.5rem', borderRadius: 'var(--r)',
                             border: '1px solid var(--border)',
                             background: '#fff',
                             color: 'var(--text-mid)', fontWeight: 600, cursor: 'pointer',
                             fontSize: '0.82rem', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '5px',
-                            transition: 'all .15s',
-                        }}
+                            transition: 'all .15s' }}
                         onMouseEnter={(e) => { e.currentTarget.style.background = 'var(--surface-subtle)'; }}
                         onMouseLeave={(e) => { e.currentTarget.style.background = '#fff'; }}
                     >

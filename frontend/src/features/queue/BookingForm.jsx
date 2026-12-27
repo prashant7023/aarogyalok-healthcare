@@ -72,7 +72,7 @@ export default function BookingForm({ doctor, selectedDate, selectedSlot, onClos
             }}>
                 {/* Header */}
                 <div style={{
-                    background: 'linear-gradient(135deg, #3b82f6 0%, #2563eb 100%)',
+                    background: 'var(--accent)',
                     padding: '1.75rem 2rem',
                     color: '#fff',
                     position: 'relative'
@@ -88,7 +88,7 @@ export default function BookingForm({ doctor, selectedDate, selectedSlot, onClos
                             cursor: 'pointer',
                             color: '#fff',
                             padding: '0.5rem',
-                            borderRadius: '8px',
+                            borderRadius: 'var(--r)',
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center'
@@ -108,28 +108,28 @@ export default function BookingForm({ doctor, selectedDate, selectedSlot, onClos
                 {/* Appointment Summary */}
                 <div style={{ 
                     padding: '1.5rem 2rem',
-                    background: '#f8fafc',
-                    borderBottom: '1px solid #e2e8f0'
+                    background: 'var(--sunk)',
+                    borderBottom: '1px solid var(--line)'
                 }}>
                     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', fontSize: '0.9rem' }}>
                         <div>
-                            <div style={{ color: '#64748b', marginBottom: '4px', fontSize: '0.85rem' }}>Doctor</div>
-                            <div style={{ fontWeight: 600, color: '#0f172a' }}>{doctor?.name}</div>
-                            <div style={{ color: '#3b82f6', fontSize: '0.85rem' }}>{doctor?.specialization}</div>
+                            <div style={{ color: 'var(--ink-3)', marginBottom: '4px', fontSize: '0.85rem' }}>Doctor</div>
+                            <div style={{ fontWeight: 600, color: 'var(--ink)' }}>{doctor?.name}</div>
+                            <div style={{ color: 'var(--accent)', fontSize: '0.85rem' }}>{doctor?.specialization}</div>
                         </div>
                         <div>
-                            <div style={{ color: '#64748b', marginBottom: '4px', fontSize: '0.85rem' }}>
+                            <div style={{ color: 'var(--ink-3)', marginBottom: '4px', fontSize: '0.85rem' }}>
                                 <Calendar size={14} style={{ display: 'inline', marginRight: '4px' }} />
                                 Date & Time
                             </div>
-                            <div style={{ fontWeight: 600, color: '#0f172a' }}>
+                            <div style={{ fontWeight: 600, color: 'var(--ink)' }}>
                                 {new Date(selectedDate).toLocaleDateString('en-US', { 
                                     month: 'short', 
                                     day: 'numeric',
                                     year: 'numeric'
                                 })}
                             </div>
-                            <div style={{ color: '#059669', fontSize: '0.85rem', fontWeight: 600 }}>
+                            <div style={{ color: 'var(--ok)', fontSize: '0.85rem', fontWeight: 600 }}>
                                 <Clock size={14} style={{ display: 'inline', marginRight: '4px' }} />
                                 {selectedSlot?.time}
                             </div>
@@ -139,7 +139,7 @@ export default function BookingForm({ doctor, selectedDate, selectedSlot, onClos
 
                 {/* Form */}
                 <form onSubmit={handleSubmit} style={{ padding: '2rem' }}>
-                    <h3 style={{ fontSize: '1.1rem', fontWeight: 700, marginBottom: '1.5rem', color: '#0f172a' }}>
+                    <h3 style={{ fontSize: '1.1rem', fontWeight: 700, marginBottom: '1.5rem', color: 'var(--ink)' }}>
                         <User size={18} style={{ display: 'inline', marginRight: '8px' }} />
                         Patient Information
                     </h3>
@@ -151,7 +151,7 @@ export default function BookingForm({ doctor, selectedDate, selectedSlot, onClos
                             marginBottom: '0.5rem', 
                             fontSize: '0.9rem', 
                             fontWeight: 600,
-                            color: '#334155'
+                            color: 'var(--ink-2)'
                         }}>
                             Full Name *
                         </label>
@@ -164,17 +164,17 @@ export default function BookingForm({ doctor, selectedDate, selectedSlot, onClos
                             style={{
                                 width: '100%',
                                 padding: '0.75rem 1rem',
-                                border: `2px solid ${errors.patientName ? '#dc2626' : '#e2e8f0'}`,
-                                borderRadius: '8px',
+                                border: `2px solid ${errors.patientName ? 'var(--danger)' : 'var(--line)'}`,
+                                borderRadius: 'var(--r)',
                                 fontSize: '0.95rem',
                                 outline: 'none',
                                 transition: 'border-color 0.2s'
                             }}
-                            onFocus={(e) => e.target.style.borderColor = '#3b82f6'}
-                            onBlur={(e) => e.target.style.borderColor = errors.patientName ? '#dc2626' : '#e2e8f0'}
+                            onFocus={(e) => e.target.style.borderColor = 'var(--accent)'}
+                            onBlur={(e) => e.target.style.borderColor = errors.patientName ? 'var(--danger)' : 'var(--line)'}
                         />
                         {errors.patientName && (
-                            <div style={{ color: '#dc2626', fontSize: '0.8rem', marginTop: '0.25rem', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                            <div style={{ color: 'var(--danger)', fontSize: '0.8rem', marginTop: '0.25rem', display: 'flex', alignItems: 'center', gap: '4px' }}>
                                 <AlertCircle size={12} />
                                 {errors.patientName}
                             </div>
@@ -189,7 +189,7 @@ export default function BookingForm({ doctor, selectedDate, selectedSlot, onClos
                                 marginBottom: '0.5rem', 
                                 fontSize: '0.9rem', 
                                 fontWeight: 600,
-                                color: '#334155'
+                                color: 'var(--ink-2)'
                             }}>
                                 Age *
                             </label>
@@ -204,16 +204,16 @@ export default function BookingForm({ doctor, selectedDate, selectedSlot, onClos
                                 style={{
                                     width: '100%',
                                     padding: '0.75rem 1rem',
-                                    border: `2px solid ${errors.patientAge ? '#dc2626' : '#e2e8f0'}`,
-                                    borderRadius: '8px',
+                                    border: `2px solid ${errors.patientAge ? 'var(--danger)' : 'var(--line)'}`,
+                                    borderRadius: 'var(--r)',
                                     fontSize: '0.95rem',
                                     outline: 'none'
                                 }}
-                                onFocus={(e) => e.target.style.borderColor = '#3b82f6'}
-                                onBlur={(e) => e.target.style.borderColor = errors.patientAge ? '#dc2626' : '#e2e8f0'}
+                                onFocus={(e) => e.target.style.borderColor = 'var(--accent)'}
+                                onBlur={(e) => e.target.style.borderColor = errors.patientAge ? 'var(--danger)' : 'var(--line)'}
                             />
                             {errors.patientAge && (
-                                <div style={{ color: '#dc2626', fontSize: '0.8rem', marginTop: '0.25rem', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                                <div style={{ color: 'var(--danger)', fontSize: '0.8rem', marginTop: '0.25rem', display: 'flex', alignItems: 'center', gap: '4px' }}>
                                     <AlertCircle size={12} />
                                     {errors.patientAge}
                                 </div>
@@ -226,7 +226,7 @@ export default function BookingForm({ doctor, selectedDate, selectedSlot, onClos
                                 marginBottom: '0.5rem', 
                                 fontSize: '0.9rem', 
                                 fontWeight: 600,
-                                color: '#334155'
+                                color: 'var(--ink-2)'
                             }}>
                                 Gender *
                             </label>
@@ -237,14 +237,14 @@ export default function BookingForm({ doctor, selectedDate, selectedSlot, onClos
                                 style={{
                                     width: '100%',
                                     padding: '0.75rem 1rem',
-                                    border: '2px solid #e2e8f0',
-                                    borderRadius: '8px',
+                                    border: '2px solid var(--line)',
+                                    borderRadius: 'var(--r)',
                                     fontSize: '0.95rem',
                                     outline: 'none',
                                     background: '#fff'
                                 }}
-                                onFocus={(e) => e.target.style.borderColor = '#3b82f6'}
-                                onBlur={(e) => e.target.style.borderColor = '#e2e8f0'}
+                                onFocus={(e) => e.target.style.borderColor = 'var(--accent)'}
+                                onBlur={(e) => e.target.style.borderColor = 'var(--line)'}
                             >
                                 <option value="Male">Male</option>
                                 <option value="Female">Female</option>
@@ -260,7 +260,7 @@ export default function BookingForm({ doctor, selectedDate, selectedSlot, onClos
                             marginBottom: '0.5rem', 
                             fontSize: '0.9rem', 
                             fontWeight: 600,
-                            color: '#334155'
+                            color: 'var(--ink-2)'
                         }}>
                             Phone Number (Optional)
                         </label>
@@ -273,13 +273,13 @@ export default function BookingForm({ doctor, selectedDate, selectedSlot, onClos
                             style={{
                                 width: '100%',
                                 padding: '0.75rem 1rem',
-                                border: '2px solid #e2e8f0',
-                                borderRadius: '8px',
+                                border: '2px solid var(--line)',
+                                borderRadius: 'var(--r)',
                                 fontSize: '0.95rem',
                                 outline: 'none'
                             }}
-                            onFocus={(e) => e.target.style.borderColor = '#3b82f6'}
-                            onBlur={(e) => e.target.style.borderColor = '#e2e8f0'}
+                            onFocus={(e) => e.target.style.borderColor = 'var(--accent)'}
+                            onBlur={(e) => e.target.style.borderColor = 'var(--line)'}
                         />
                     </div>
 
@@ -290,7 +290,7 @@ export default function BookingForm({ doctor, selectedDate, selectedSlot, onClos
                             marginBottom: '0.5rem', 
                             fontSize: '0.9rem', 
                             fontWeight: 600,
-                            color: '#334155'
+                            color: 'var(--ink-2)'
                         }}>
                             <FileText size={16} style={{ display: 'inline', marginRight: '6px' }} />
                             Disease Description *
@@ -304,15 +304,15 @@ export default function BookingForm({ doctor, selectedDate, selectedSlot, onClos
                             style={{
                                 width: '100%',
                                 padding: '0.75rem 1rem',
-                                border: `2px solid ${errors.diseaseDescription ? '#dc2626' : '#e2e8f0'}`,
-                                borderRadius: '8px',
+                                border: `2px solid ${errors.diseaseDescription ? 'var(--danger)' : 'var(--line)'}`,
+                                borderRadius: 'var(--r)',
                                 fontSize: '0.95rem',
                                 fontFamily: 'inherit',
                                 outline: 'none',
                                 resize: 'vertical'
                             }}
-                            onFocus={(e) => e.target.style.borderColor = '#3b82f6'}
-                            onBlur={(e) => e.target.style.borderColor = errors.diseaseDescription ? '#dc2626' : '#e2e8f0'}
+                            onFocus={(e) => e.target.style.borderColor = 'var(--accent)'}
+                            onBlur={(e) => e.target.style.borderColor = errors.diseaseDescription ? 'var(--danger)' : 'var(--line)'}
                         />
                         <div style={{ 
                             display: 'flex', 
@@ -322,16 +322,16 @@ export default function BookingForm({ doctor, selectedDate, selectedSlot, onClos
                             fontSize: '0.8rem'
                         }}>
                             {errors.diseaseDescription ? (
-                                <div style={{ color: '#dc2626', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                                <div style={{ color: 'var(--danger)', display: 'flex', alignItems: 'center', gap: '4px' }}>
                                     <AlertCircle size={12} />
                                     {errors.diseaseDescription}
                                 </div>
                             ) : (
-                                <div style={{ color: '#64748b' }}>
+                                <div style={{ color: 'var(--ink-3)' }}>
                                     Minimum 10 characters required
                                 </div>
                             )}
-                            <div style={{ color: '#64748b' }}>
+                            <div style={{ color: 'var(--ink-3)' }}>
                                 {formData.diseaseDescription.length} characters
                             </div>
                         </div>
@@ -354,11 +354,11 @@ export default function BookingForm({ doctor, selectedDate, selectedSlot, onClos
                             disabled={loading}
                             style={{ 
                                 flex: 1, 
-                                background: loading ? '#94a3b8' : '#3b82f6',
+                                background: loading ? 'var(--ink-4)' : 'var(--accent)',
                                 cursor: loading ? 'not-allowed' : 'pointer'
                             }}
                         >
-                            {loading ? 'Booking...' : 'Confirm Booking'}
+                            {loading ? 'Booking…' : 'Confirm token'}
                         </button>
                     </div>
                 </form>

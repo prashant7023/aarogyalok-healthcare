@@ -51,7 +51,7 @@ export default function BookAppointment() {
             });
 
             const tokenNumber = res?.data?.data?.tokenNumber;
-            setTokenPopup(tokenNumber || '—');
+            setTokenPopup(tokenNumber || '–');
 
             setTimeout(() => {
                 navigate('/queue/my-appointments');
@@ -72,17 +72,16 @@ export default function BookAppointment() {
                         top: '1rem',
                         right: '1rem',
                         zIndex: 1000,
-                        background: '#0f172a',
+                        background: 'var(--ink)',
                         color: '#fff',
-                        borderRadius: '10px',
+                        borderRadius: 'var(--r)',
                         padding: '0.75rem 1rem',
-                        boxShadow: '0 8px 22px rgba(15,23,42,0.25)',
+                        boxShadow: 'var(--overlay-shadow)',
                         display: 'flex',
                         alignItems: 'center',
-                        gap: '0.5rem',
-                    }}
+                        gap: '0.5rem' }}
                 >
-                    <Hash size={14} color="#60a5fa" />
+                    <Hash size={14} color="var(--accent-400)" />
                     <div style={{ fontSize: '0.84rem', fontWeight: 700 }}>
                         Token booked: #{tokenPopup}
                     </div>
@@ -99,7 +98,7 @@ export default function BookAppointment() {
                         gap: '0.35rem',
                         background: 'none',
                         border: 'none',
-                        color: '#3b82f6',
+                        color: 'var(--accent)',
                         fontSize: '0.85rem',
                         fontWeight: 600,
                         cursor: 'pointer',
@@ -109,13 +108,13 @@ export default function BookAppointment() {
                     <ArrowLeft size={16} />
                     Back
                 </button>
-                <h1 style={{ fontSize: '1.4rem', fontWeight: 700, marginBottom: '0.25rem' }}>Book Appointment</h1>
-                <p style={{ color: '#64748b', fontSize: '0.85rem' }}>Fill in your details to confirm</p>
+                <h1 style={{ fontSize: '1.4rem', fontWeight: 700, marginBottom: '0.25rem' }}>Book an appointment</h1>
+                <p style={{ color: 'var(--ink-3)', fontSize: '0.85rem' }}>Fill in your details to confirm</p>
             </div>
 
             <div style={{ display: 'grid', gap: '1rem' }}>
                 {/* Appointment Info Card */}
-                <div className="card" style={{ padding: '1rem', background: 'linear-gradient(135deg, #3b82f6 0%, #2563eb 100%)', color: 'white' }}>
+                <div className="card" style={{ padding: '1rem', background: 'var(--accent)', color: 'white' }}>
                     <h2 style={{ fontSize: '1.1rem', fontWeight: 700, marginBottom: '0.75rem', color: 'white' }}>
                         {appointment.title}
                     </h2>
@@ -146,7 +145,7 @@ export default function BookAppointment() {
                             Issued tokens: {appointment.totalTokensIssued || 0}
                         </span>
                         <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
-                            <Star size={13} fill="#facc15" color="#facc15" />
+                            <Star size={13} fill="var(--star)" color="var(--star)" />
                             {doctorRating > 0 ? `${doctorRating.toFixed(1)} (${doctorRatingCount} reviews)` : 'No ratings yet'}
                         </span>
                     </div>
@@ -160,11 +159,11 @@ export default function BookAppointment() {
                 <div className="card" style={{ padding: '1rem' }}>
                     {error && (
                         <div style={{ 
-                            background: '#fee2e2', 
-                            border: '1px solid #fca5a5', 
+                            background: 'var(--danger-soft)', 
+                            border: '1px solid var(--danger-line)', 
                             padding: '0.65rem', 
-                            borderRadius: '6px',
-                            color: '#dc2626',
+                            borderRadius: 'var(--r)',
+                            color: 'var(--danger)',
                             marginBottom: '1rem',
                             fontSize: '0.85rem'
                         }}>
@@ -173,7 +172,7 @@ export default function BookAppointment() {
                     )}
 
                     <form onSubmit={handleSubmit}>
-                        <h3 style={{ fontSize: '1rem', fontWeight: 700, marginBottom: '1rem', color: '#0f172a' }}>
+                        <h3 style={{ fontSize: '1rem', fontWeight: 700, marginBottom: '1rem', color: 'var(--ink)' }}>
                             Personal Information
                         </h3>
 
@@ -247,7 +246,7 @@ export default function BookAppointment() {
                             </div>
                         </div>
 
-                        <h3 style={{ fontSize: '1rem', fontWeight: 700, marginBottom: '1rem', color: '#0f172a', paddingTop: '1rem', borderTop: '1px solid #e2e8f0' }}>
+                        <h3 style={{ fontSize: '1rem', fontWeight: 700, marginBottom: '1rem', color: 'var(--ink)', paddingTop: '1rem', borderTop: '1px solid var(--line)' }}>
                             Symptoms / Notes
                         </h3>
 
@@ -268,7 +267,7 @@ export default function BookAppointment() {
                         </div>
 
                         {/* Action Buttons */}
-                        <div style={{ display: 'flex', gap: '0.75rem', paddingTop: '1rem', borderTop: '1px solid #e2e8f0' }}>
+                        <div style={{ display: 'flex', gap: '0.75rem', paddingTop: '1rem', borderTop: '1px solid var(--line)' }}>
                             <button 
                                 type="button"
                                 className="btn btn-secondary"
@@ -283,7 +282,7 @@ export default function BookAppointment() {
                                 disabled={loading}
                                 style={{ flex: 1, padding: '0.6rem', fontSize: '0.9rem' }}
                             >
-                                {loading ? 'Booking...' : 'Confirm & Get Token'}
+                                {loading ? 'Booking…' : 'Confirm & Get Token'}
                             </button>
                         </div>
                     </form>
